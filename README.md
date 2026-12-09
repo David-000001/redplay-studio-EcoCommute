@@ -14,6 +14,6 @@ The Java/XML Android foundation, Firebase account access and local emulator work
 - [Project charter](docs/project-charter.md) and [five-module requirements](docs/requirements.md)
 - [Android Studio setup](docs/mobile-setup.md) and [architecture](docs/architecture.md)
 - [Climate methodology](docs/climate-methodology.md) and [student research plan](docs/stakeholder-validation.md)
-- [Testing](docs/testing-plan.md), [delivery dates](docs/delivery-plan.md) and [AI usage log](docs/ai-usage-log.md)
+- [Data model and access contract](docs/data-model.md), [testing](docs/testing-plan.md), [delivery dates](docs/delivery-plan.md) and [AI usage log](docs/ai-usage-log.md)
 
 Project lead: Avijit Chandra Dey. Revised-topic lecturer approval is unverified.

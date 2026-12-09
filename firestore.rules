@@ -1,4 +1,8 @@
 rules_version = '2';
+// UM EcoCommute — Cloud Firestore access rules.
+// Collection contract, field invariants and the access matrix live in
+// docs/data-model.md. Keep this file and that document in step: the emulator
+// suites in security/tests are the executable part of the contract.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -17,6 +21,11 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/profiles/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.role == 'vendor' &&
         get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.vendorStatus == 'approved';
+    }
+    // Mobility writes require a registered profile, not just a valid auth token.
+    function registeredUser() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
     }
     function ownProfileUpdate(uid) {
       return isSelf(uid) &&
@@ -46,6 +55,62 @@ service cloud.firestore {
         request.resource.data.vendorStatus == 'approved';
     }
 
+    // ---------------------------------------------------------------------
+    // M2/M3 journey contract (issue #7)
+    // ---------------------------------------------------------------------
+    function journeyModes() {
+      return ['walk', 'bicycle', 'bus', 'train', 'car', 'motorcycle', 'rideshare'];
+    }
+    // Journeys carry no creation timestamp: `tripDate` is the domain date and
+    // `clientRequestId` makes a retried save land on the same document. That
+    // keeps the whole payload replayable after a network failure.
+    function journeyFields() {
+      return ['tripDate', 'mode', 'distanceKm', 'factorVersion', 'factorSource',
+              'estimateStatus', 'co2eKg', 'note', 'clientRequestId', 'updatedAt'];
+    }
+    // Distance must be a finite positive number of kilometres. The self
+    // comparison rejects NaN, which would otherwise pass `is number` and make
+    // every derived total NaN as well.
+    function validDistance(distanceKm) {
+      return distanceKm is number &&
+        distanceKm == distanceKm &&
+        distanceKm > 0 &&
+        distanceKm <= 1000;
+    }
+    function validJourney(journey) {
+      return journey.keys().hasAll(
+          ['tripDate', 'mode', 'distanceKm', 'factorVersion', 'estimateStatus',
+           'updatedAt']) &&
+        journey.keys().hasOnly(journeyFields()) &&
+        journey.tripDate is timestamp &&
+        journey.tripDate >= timestamp.date(2024, 1, 1) &&
+        journey.tripDate <= request.time &&
+        journey.mode in journeyModes() &&
+        validDistance(journey.distanceKm) &&
+        journey.factorVersion is string &&
+        journey.factorVersion.size() > 0 &&
+        journey.factorVersion.size() <= 40 &&
+        journey.estimateStatus in ['estimated', 'unavailable'] &&
+        (
+          // An unavailable estimate never carries a number: the UI must show
+          // "not available" rather than a misleading zero.
+          journey.estimateStatus == 'estimated'
+            ? (journey.co2eKg is number &&
+               journey.co2eKg == journey.co2eKg &&
+               journey.co2eKg >= 0 &&
+               journey.co2eKg <= 100000)
+            : !journey.keys().hasAny(['co2eKg'])
+        ) &&
+        (!journey.keys().hasAny(['factorSource']) ||
+          (journey.factorSource is string && journey.factorSource.size() <= 80)) &&
+        (!journey.keys().hasAny(['note']) ||
+          (journey.note is string && journey.note.size() <= 280)) &&
+        (!journey.keys().hasAny(['clientRequestId']) ||
+          (journey.clientRequestId is string &&
+           journey.clientRequestId.size() > 0 &&
+           journey.clientRequestId.size() <= 64));
+    }
+
     match /profiles/{uid} {
       allow get: if isSelf(uid) || isAdmin();
       allow list: if isAdmin();
@@ -67,6 +132,98 @@ service cloud.firestore {
       // Admin status can only be provisioned by a trusted server SDK.
       allow update: if ownProfileUpdate(uid) || adminApprovesVendor();
       allow delete: if false;
+    }
+
+    // Personal journeys. The document ID is supplied by the client (stable
+    // across retries) so a retried save overwrites instead of duplicating.
+    // No administrator or vendor path reads these documents.
+    match /users/{uid}/trips/{tripId} {
+      allow get, list: if isSelf(uid) && registeredUser();
+
+      allow create: if isSelf(uid) && registeredUser() &&
+        validJourney(request.resource.data) &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isSelf(uid) && registeredUser() &&
+        validJourney(request.resource.data) &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(journeyFields());
+
+      allow delete: if isSelf(uid) && registeredUser();
+    }
+
+    // Personal quiz attempts are append-only evidence of learning.
+    match /users/{uid}/quizAttempts/{attemptId} {
+      allow get, list: if isSelf(uid) && registeredUser();
+
+      allow create: if isSelf(uid) && registeredUser() &&
+        request.resource.data.keys().hasOnly(
+          ['lessonId', 'score', 'totalQuestions', 'answers', 'attemptedAt', 'createdAt']) &&
+        request.resource.data.keys().hasAll(
+          ['lessonId', 'score', 'totalQuestions', 'answers', 'attemptedAt', 'createdAt']) &&
+        request.resource.data.lessonId is string &&
+        request.resource.data.lessonId.size() > 0 &&
+        request.resource.data.lessonId.size() <= 64 &&
+        request.resource.data.totalQuestions is int &&
+        request.resource.data.totalQuestions >= 1 &&
+        request.resource.data.totalQuestions <= 50 &&
+        request.resource.data.score is int &&
+        request.resource.data.score >= 0 &&
+        request.resource.data.score <= request.resource.data.totalQuestions &&
+        request.resource.data.answers is list &&
+        request.resource.data.answers.size() <= 50 &&
+        request.resource.data.attemptedAt == request.time &&
+        request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // Personal challenge enrolment. Progress only moves forward.
+    match /users/{uid}/challengeProgress/{challengeId} {
+      allow get, list: if isSelf(uid) && registeredUser();
+
+      allow create: if isSelf(uid) && registeredUser() &&
+        request.resource.data.keys().hasOnly(
+          ['challengeId', 'status', 'progress', 'targetCount', 'joinedAt', 'updatedAt']) &&
+        request.resource.data.keys().hasAll(
+          ['challengeId', 'status', 'progress', 'targetCount', 'joinedAt', 'updatedAt']) &&
+        request.resource.data.challengeId == challengeId &&
+        request.resource.data.status == 'joined' &&
+        request.resource.data.progress == 0 &&
+        request.resource.data.targetCount is int &&
+        request.resource.data.targetCount >= 1 &&
+        request.resource.data.targetCount <= 10000 &&
+        request.resource.data.joinedAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isSelf(uid) && registeredUser() &&
+        request.resource.data.keys().hasOnly(
+          ['challengeId', 'status', 'progress', 'targetCount', 'joinedAt', 'updatedAt']) &&
+        request.resource.data.challengeId == resource.data.challengeId &&
+        request.resource.data.joinedAt == resource.data.joinedAt &&
+        request.resource.data.targetCount == resource.data.targetCount &&
+        request.resource.data.status in ['joined', 'completed'] &&
+        request.resource.data.progress is int &&
+        request.resource.data.progress >= resource.data.progress &&
+        request.resource.data.progress <= request.resource.data.targetCount &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // Versioned emission factors are reference data: readable by any signed-in
+    // client, written only by a trusted process.
+    match /emissionFactors/{factorId} {
+      allow get, list: if signedIn();
+      allow write: if false;
+    }
+
+    // Anonymized period/mode summaries, published by trusted aggregation and
+    // readable only by provisioned administrators.
+    match /mobilitySummaries/{summaryId} {
+      allow get, list: if isAdmin();
+      allow write: if false;
     }
 
     match /listings/{listingId} {
