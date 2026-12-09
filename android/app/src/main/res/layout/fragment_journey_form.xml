@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+        <TextView android:id="@+id/title" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginBottom="16dp"
+            android:text="New journey" android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/date_layout" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginBottom="16dp"
+            android:hint="Date" app:helperText="Tap to choose a date, from 01 Jan 2024 through today.">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/date_input" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:focusable="false" android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp" android:text="How did you travel?"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+        <com.google.android.material.chip.ChipGroup android:id="@+id/mode_group"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:singleSelection="true" app:selectionRequired="false">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_walk"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Walk"
+                app:chipMinHeight="48dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_cycle"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cycle"
+                app:chipMinHeight="48dp" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_shuttle_bus"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Shuttle bus"
+                app:chipMinHeight="48dp" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_public_bus"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Public bus"
+                app:chipMinHeight="48dp" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_train"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Train"
+                app:chipMinHeight="48dp" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_carpool"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Carpool"
+                app:chipMinHeight="48dp" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_car"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Car"
+                app:chipMinHeight="48dp" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_motorcycle"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Motorcycle"
+                app:chipMinHeight="48dp" />
+        </com.google.android.material.chip.ChipGroup>
+        <TextView android:id="@+id/mode_error" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginBottom="16dp"
+            android:textColor="?attr/colorError" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/distance_layout" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginBottom="16dp"
+            android:hint="Distance" app:helperText="Greater than 0 and at most 1000 km." app:suffixText="km">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/distance_input" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:inputType="numberDecimal" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/note_layout" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:hint="Note (optional)">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/note_input" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:inputType="text" android:maxLength="280" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <TextView android:id="@+id/journey_status" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginBottom="12dp"
+            android:accessibilityLiveRegion="polite" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/save"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="Save journey" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/new_journey"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="New journey" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/manage_journeys"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="Edit or delete a saved journey" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/delete_journey"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="Delete journey" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/back"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="Back" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

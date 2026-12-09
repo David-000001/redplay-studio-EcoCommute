@@ -10,12 +10,24 @@ import com.example.um_ecocommute.auth.AuthFragment;
 import com.example.um_ecocommute.databinding.ActivityMainBinding;
 import com.example.um_ecocommute.home.HomeFragment;
 import com.example.um_ecocommute.modules.ModuleFragment;
+import com.example.um_ecocommute.journeys.JourneyFormFragment;
+import android.widget.Toast;
 
 public class MainActivity extends AppCompatActivity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        if (BuildConfig.USE_EMULATORS
+                && android.os.Build.VERSION.SDK_INT >= 37
+                && checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK")
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+
+            requestPermissions(
+                    new String[]{"android.permission.ACCESS_LOCAL_NETWORK"},
+                    1001
+            );
+        }
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
@@ -25,7 +37,11 @@ public class MainActivity extends AppCompatActivity {
             .replace(R.id.screen_container, new HomeFragment()).commit();
     }
     public void navigate(String route) {
-        Fragment screen = "/auth".equals(route) ? new AuthFragment() : ModuleFragment.forRoute(route);
+        Toast.makeText(this, "route=" + route, Toast.LENGTH_LONG).show();
+        Fragment screen;
+        if ("/auth".equals(route)) screen = new AuthFragment();
+        else if ("/journeys".equals(route)) screen = new JourneyFormFragment();
+        else screen = ModuleFragment.forRoute(route);
         getSupportFragmentManager().beginTransaction().replace(R.id.screen_container, screen)
             .addToBackStack(route).commit();
     }
