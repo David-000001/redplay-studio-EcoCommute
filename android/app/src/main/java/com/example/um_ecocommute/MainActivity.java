@@ -10,6 +10,8 @@ import com.example.um_ecocommute.auth.AuthFragment;
 import com.example.um_ecocommute.databinding.ActivityMainBinding;
 import com.example.um_ecocommute.home.HomeFragment;
 import com.example.um_ecocommute.modules.ModuleFragment;
+import com.example.um_ecocommute.journeys.JourneyFormFragment;
+import android.widget.Toast;
 
 public class MainActivity extends AppCompatActivity {
     @Override public void onCreate(Bundle state) {
@@ -25,7 +27,11 @@ public class MainActivity extends AppCompatActivity {
             .replace(R.id.screen_container, new HomeFragment()).commit();
     }
     public void navigate(String route) {
-        Fragment screen = "/auth".equals(route) ? new AuthFragment() : ModuleFragment.forRoute(route);
+        Toast.makeText(this, "route=" + route, Toast.LENGTH_LONG).show();
+        Fragment screen;
+        if ("/auth".equals(route)) screen = new AuthFragment();
+        else if ("/journeys".equals(route)) screen = new JourneyFormFragment();
+        else screen = ModuleFragment.forRoute(route);
         getSupportFragmentManager().beginTransaction().replace(R.id.screen_container, screen)
             .addToBackStack(route).commit();
     }
