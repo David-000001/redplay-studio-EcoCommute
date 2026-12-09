@@ -31,3 +31,11 @@ ChatGPT assisted the leader with the topic change to UM EcoCommute, including An
 
 
 10 November 2026: ChatGPT cross-checked repository files, the issue tracker and the revised charter. Changes corrected contributor instructions, clarified the scope of historical Firebase evidence, aligned Android journey/history resource names and removed unused Flutter launcher images. Team review remains pending.
+
+## 9 December 2026 — issue 7 journey schema and access rules
+
+- Member: ZHOU RUILIN. Tool: DeepSeek Harness agent (deepseek-flash) with the Firebase Local Emulator Suite.
+- Exact user request: "journey schema and Firestore rules 拉到我的仓库里" — fork the group repository to the member's account, then deliver the journey schema and access rules.
+- AI-assisted output: `docs/data-model.md` contract, extended `firestore.rules` (personal trips, quiz attempts, challenge progress, versioned emission factors, anonymized summaries), `firestore.indexes.json`, and `security/tests/journeys.test.cjs` with 14 emulator tests.
+- Automated verification: `cd security && npm run verify` reported 21 tests, 21 pass, 0 fail on the local emulators. Emulator evidence only; nothing was deployed and no cloud credentials were used.
+- Human follow-up: review the contract against WIA2007 requirements, re-run the suite, and record corrections and actual individual time. Neither teammate review nor lecturer sign-off is claimed.
