@@ -41,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
         Fragment screen;
         if ("/auth".equals(route)) screen = new AuthFragment();
         else if ("/journeys".equals(route)) screen = new JourneyFormFragment();
+        else if ("/climate".equals(route)) screen = new com.example.um_ecocommute.modules.ClimateFragment();
         else screen = ModuleFragment.forRoute(route);
         getSupportFragmentManager().beginTransaction().replace(R.id.screen_container, screen)
             .addToBackStack(route).commit();

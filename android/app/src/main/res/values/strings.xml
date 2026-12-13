@@ -40,4 +40,6 @@
  <string name="operation_failed">Could not complete this request. Check your connection and account details, then try again.</string>
  <string name="auth_failed">Sign-in failed. Check your email and password.</string>
  <string name="registration_failed">Could not create this account. Check the email and password, or try signing in.</string>
+ <string name="climate_lesson_title">Climate learning and challenges</string>
+ <string name="climate_lesson_placeholder">Lesson coming soon: how your commute connects to SDG 13.3.</string>
 </resources>
