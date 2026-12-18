@@ -39,3 +39,12 @@ ChatGPT assisted the leader with the topic change to UM EcoCommute, including An
 - AI-assisted output: `docs/data-model.md` contract, extended `firestore.rules` (personal trips, quiz attempts, challenge progress, versioned emission factors, anonymized summaries), `firestore.indexes.json`, and `security/tests/journeys.test.cjs` with 14 emulator tests.
 - Automated verification: `cd security && npm run verify` reported 21 tests, 21 pass, 0 fail on the local emulators. Emulator evidence only; nothing was deployed and no cloud credentials were used.
 - Human follow-up: review the contract against WIA2007 requirements, re-run the suite, and record corrections and actual individual time. Neither teammate review nor lecturer sign-off is claimed.
+
+## 18 December 2026 — issue 4 stakeholder interview notes
+
+- Member: ZHOU RUILIN. Tool: DeepSeek Harness agent.
+- Exact user request: a teammate asked Zhou to cover #4 with three short UM commute interviews, written up as `docs/stakeholder-interviews.md` in a pull request. Zhou then supplied three rough Chinese notes and asked, in the previous turn, what the assignment meant.
+- AI-assisted output: English notes in `docs/stakeholder-interviews.md`, a pointer in `docs/stakeholder-validation.md`, and this log entry. Wording was limited to answers Zhou stated: car, 20–30 minutes, traffic and parking, will not log trips, CO₂ would not reduce driving; campus shuttle, 20–30 minutes, CO₂ would lead them to the shuttle; walking, 40–50 minutes, annoyed by the long distance, and an unfinished remark that if they could see it they would not.
+- Not invented: names, consent, channel, interview date, shuttle annoyance, shuttle or walking logging answers, distance estimation, comparison-screen reactions, or any design decision.
+- Correction from ZHOU RUILIN on 18 December 2026, after the first draft: all three students are Year 2, and Student A takes Grab rather than driving a private car. The notes were updated to that wording. “Would not drive less” was restated as “would not take Grab less” only because the mode correction replaced driving. Years were not chosen by the tool.
+- Human follow-up: confirm the three people are UM students and not teammates, record consent, and complete the unfinished answers before this is treated as evidence for #4. No teammate review or lecturer sign-off is claimed. The first pull request was withdrawn at Zhou's request.
