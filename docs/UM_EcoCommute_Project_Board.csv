@@ -6,7 +6,7 @@
 "7","Define journey schema and access rules","ZHOU RUILIN","Open","Specify private owner-scoped trips, versioned factors, quiz progress and anonymized admin summaries. Deny cross-user reads/writes and client privilege elevation in emulator tests."
 "10","Implement personal journey logging","HAN YUNUO","Open","Create, edit and delete an owned trip with date, transport mode and positive distance in km. A failed save or retry must not create a duplicate."
 "11","Implement journey history and filters","Maliha Chowdhury","Open","Show only the signed-in student's trips. Filter by date and mode, and handle empty, loading and error states."
-"12","Calculate and compare commute emissions","Riptanto Athaillah Zacky Putra","Open","Estimate kg CO₂e from distance and a documented mode factor. Compare modes at the same distance. Label factor scope, version and unavailable estimates."
+"12","Calculate and compare commute emissions","Riptanto Athaillah Zacky Putra","Complete","Estimate kg CO₂e from distance and a documented mode factor. Compare modes at the same distance. Label factor scope, version and unavailable estimates."
 "13","Build personal commute trends","Riptanto Athaillah Zacky Putra","Open","Chart personal distance and estimated emissions by week or mode. Verify that edits and deletes update totals exactly once."
 "14","Build climate lessons, quizzes and challenges","Rasha Kultsum Mahdiyah","Open","Link commuting choices to SDG 13.3 through cited learning material. Record quiz attempts and challenge progress. Verify scoring and repeated attempts."
 "15","Add optional commute reminders","Rasha Kultsum Mahdiyah","Open","Allow the student to enable and disable reminders. Respect denied notification permission and cancel reminders when disabled."

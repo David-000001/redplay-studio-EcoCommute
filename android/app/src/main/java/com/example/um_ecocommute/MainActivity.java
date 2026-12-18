@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.um_ecocommute.auth.AuthFragment;
 import com.example.um_ecocommute.databinding.ActivityMainBinding;
+import com.example.um_ecocommute.emissions.EmissionsComparisonFragment;
 import com.example.um_ecocommute.history.HistoryFragment;
 import com.example.um_ecocommute.home.HomeFragment;
 import com.example.um_ecocommute.journeys.JourneyFormFragment;
@@ -83,6 +84,8 @@ public class MainActivity extends AppCompatActivity {
             screen = new JourneyFormFragment();
         } else if ("/history".equals(route)) {
             screen = new HistoryFragment();
+        } else if ("/emissions-comparison".equals(route)) {
+            screen = EmissionsComparisonFragment.newInstance(5.0);
         } else {
             screen = ModuleFragment.forRoute(route);
         }

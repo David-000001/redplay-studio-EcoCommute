@@ -2,6 +2,8 @@ package com.example.um_ecocommute.journeys;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +21,9 @@ import com.example.um_ecocommute.EcoCommuteApplication;
 import com.example.um_ecocommute.R;
 import com.example.um_ecocommute.auth.AuthRepository;
 import com.example.um_ecocommute.databinding.FragmentJourneyFormBinding;
+import com.example.um_ecocommute.emissions.EmissionResult;
+import com.example.um_ecocommute.emissions.EmissionsCalculator;
+import com.example.um_ecocommute.emissions.EmissionsComparisonFragment;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
@@ -36,27 +41,21 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.TimeZone;
+import java.util.UUID;
 
 /**
- * Journey CRUD and direct editing from Journey History.
+ * Journey CRUD and direct editing from Journey History with live emission estimations.
  */
 public class JourneyFormFragment extends Fragment {
 
-    // Change 1: Argument key and direct-edit loading flag.
     private static final String ARG_OPEN_TRIP_ID = "open_trip_id";
     private boolean requestedTripLoadStarted = false;
 
-    /**
-     * Change 2: Creates this fragment for editing a particular journey.
-     */
     public static JourneyFormFragment newInstance(String tripId) {
         JourneyFormFragment fragment = new JourneyFormFragment();
-
         Bundle args = new Bundle();
         args.putString(ARG_OPEN_TRIP_ID, tripId);
-
         fragment.setArguments(args);
         return fragment;
     }
@@ -183,7 +182,6 @@ public class JourneyFormFragment extends Fragment {
             form.initialized = true;
         }
 
-        // Do not reload the requested journey after restoring an existing edit.
         if (form.existing) {
             requestedTripLoadStarted = true;
         }
@@ -211,6 +209,31 @@ public class JourneyFormFragment extends Fragment {
         });
 
         b.manageJourneys.setOnClickListener(v -> chooseJourney());
+
+        b.compareModesButton.setOnClickListener(v -> {
+            capture();
+            double km = 5.0;
+            try { km = JourneyValidation.distance(form.distance); } catch (Exception ignored) {}
+            EmissionsComparisonFragment fragment = EmissionsComparisonFragment.newInstance(km);
+            requireActivity().getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.screen_container, fragment)
+                    .addToBackStack("/emissions-comparison")
+                    .commit();
+        });
+
+        b.modeGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            capture();
+            renderEmissionPreview();
+        });
+
+        b.distanceInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                capture();
+                renderEmissionPreview();
+            }
+        });
 
         b.back.setOnClickListener(v ->
                 requireActivity()
@@ -282,7 +305,6 @@ public class JourneyFormFragment extends Fragment {
                 form.busy = false;
                 form.reset();
 
-                // A different signed-in account must not reuse an old trip request.
                 requestedTripLoadStarted = false;
             }
 
@@ -300,7 +322,6 @@ public class JourneyFormFragment extends Fragment {
 
             } else {
 
-                // Change 3: Read the requested trip ID and load that journey.
                 Bundle args = getArguments();
 
                 String requestedTripId = args == null
@@ -324,10 +345,6 @@ public class JourneyFormFragment extends Fragment {
         accounts.auth.addAuthStateListener(authListener);
     }
 
-    /**
-     * Change 4: Loads the selected journey from Firestore
-     * and fills the form for editing.
-     */
     private void loadRequestedJourney(String tripId) {
 
         if (trips == null || form.busy) {
@@ -377,7 +394,6 @@ public class JourneyFormFragment extends Fragment {
                         return;
                     }
 
-                    // Make sure the selected document belongs to this signed-in user.
                     Date tripDate = row.getDate("tripDate");
 
                     form.id = row.getId();
@@ -630,14 +646,18 @@ public class JourneyFormFragment extends Fragment {
         data.put("distanceKm", km);
         data.put("note", form.note);
 
-        // An edited journey must not retain an obsolete estimate.
-        data.put("factorVersion", "pending");
-        data.put("estimateStatus", "unavailable");
+        // Estimate emissions using reviewed factor (Issue #12)
+        EmissionResult result = EmissionsCalculator.calculate(form.mode, km);
+        data.put("factorVersion", result.getFactorVersion());
+        data.put("factorSource", result.getFactorSource());
+        data.put("estimateStatus", result.getEstimateStatus());
+        if (result.isEstimated() && result.getCo2eKg() != null) {
+            data.put("co2eKg", result.getCo2eKg());
+        }
 
         data.put("clientRequestId", form.id);
         data.put("updatedAt", FieldValue.serverTimestamp());
 
-        // Reuse this ID after failure, rotation and repeated taps.
         com.google.firebase.firestore.DocumentReference document =
                 trips.document(form.id);
 
@@ -719,7 +739,6 @@ public class JourneyFormFragment extends Fragment {
 
         b.manageJourneys.setEnabled(false);
 
-        // A minimal record picker for edit/delete.
         trips.orderBy(
                         "tripDate",
                         com.google.firebase.firestore.Query.Direction.DESCENDING
@@ -897,6 +916,26 @@ public class JourneyFormFragment extends Fragment {
         b.back.setEnabled(!form.busy);
 
         b.journeyStatus.setText(form.message);
+        renderEmissionPreview();
+    }
+
+    private void renderEmissionPreview() {
+        if (b == null) return;
+        double km = 0;
+        try { km = JourneyValidation.distance(form.distance); } catch (IllegalArgumentException ignored) {}
+        if (form.mode.isEmpty() || km <= 0) {
+            b.emissionPreviewTitle.setText("Estimated emissions: select mode and distance");
+            b.emissionPreviewMetadata.setText("Documented emission factors will estimate kg CO₂e");
+            return;
+        }
+        EmissionResult result = EmissionsCalculator.calculate(form.mode, km);
+        if (result.isEstimated()) {
+            b.emissionPreviewTitle.setText("Estimated emissions: " + result.getFormattedCo2e());
+            b.emissionPreviewMetadata.setText(result.getMetadataLabel());
+        } else {
+            b.emissionPreviewTitle.setText("Estimate status: Unavailable");
+            b.emissionPreviewMetadata.setText("No factor registered for mode: " + form.mode);
+        }
     }
 
     @Override
@@ -922,7 +961,6 @@ public class JourneyFormFragment extends Fragment {
 
         if (accounts != null && authListener != null) {
             accounts.auth.removeAuthStateListener(authListener);
-            authListener = null;
         }
 
         super.onStop();
@@ -930,9 +968,7 @@ public class JourneyFormFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-
         b = null;
-
         super.onDestroyView();
     }
 }
