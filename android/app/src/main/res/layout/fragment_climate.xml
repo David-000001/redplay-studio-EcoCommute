@@ -49,6 +49,13 @@
             android:layout_height="wrap_content" />
 
         <Button
+            android:id="@+id/saveRetry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Save score again"
+            android:visibility="gone" />
+
+        <Button
             android:id="@+id/back"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
