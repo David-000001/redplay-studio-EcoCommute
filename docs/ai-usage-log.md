@@ -39,3 +39,9 @@ ChatGPT assisted the leader with the topic change to UM EcoCommute, including An
 - AI-assisted output: `docs/data-model.md` contract, extended `firestore.rules` (personal trips, quiz attempts, challenge progress, versioned emission factors, anonymized summaries), `firestore.indexes.json`, and `security/tests/journeys.test.cjs` with 14 emulator tests.
 - Automated verification: `cd security && npm run verify` reported 21 tests, 21 pass, 0 fail on the local emulators. Emulator evidence only; nothing was deployed and no cloud credentials were used.
 - Human follow-up: review the contract against WIA2007 requirements, re-run the suite, and record corrections and actual individual time. Neither teammate review nor lecturer sign-off is claimed.
+
+## 19 December 2026 — issue 14 climate lesson and quiz
+
+- Member: Rasha Kultsum Mahdiyah. Tool: Claude (Anthropic).
+- Request summary: how to structure one cited commuting lesson, ideas for five quiz questions with explanations, and formatting `docs/climate-lesson.md` to match the project's methodology notes (no emission factors yet, comparisons described as illustrative). Claude also helped with Git, Android Studio and local setup steps.
+- AI-assisted output: lesson structure, question ideas, wording suggestions, final file layout, `ClimateFragment` skeleton and route in `MainActivity.java`.
