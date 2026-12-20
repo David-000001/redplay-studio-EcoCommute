@@ -1,6 +1,8 @@
+
 package com.example.um_ecocommute.history;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -19,14 +21,22 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
     private final List<JourneyRow> rows = new ArrayList<>();
 
     private final SimpleDateFormat dateFormat =
-            new SimpleDateFormat(
-                    "EEE, dd MMM yyyy",
-                    Locale.getDefault()
-            );
+            new SimpleDateFormat("EEE, dd MMM yyyy", Locale.getDefault());
+
+    // Listener for opening a selected journey
+    public interface OnJourneyClickListener {
+        void onJourneyClick(String tripId);
+    }
+
+    private OnJourneyClickListener listener;
+
+    public void setOnJourneyClickListener(OnJourneyClickListener listener) {
+        this.listener = listener;
+    }
 
     // Journey data model
     public static class JourneyRow {
-
+        public final String tripId;
         public final Date tripDate;
         public final String mode;
         public final double distanceKm;
@@ -35,6 +45,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
         public final String note;
 
         public JourneyRow(
+                String tripId,
                 Date tripDate,
                 String mode,
                 double distanceKm,
@@ -42,6 +53,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
                 Double co2eKg,
                 String note) {
 
+            this.tripId = tripId;
             this.tripDate = tripDate;
             this.mode = mode;
             this.distanceKm = distanceKm;
@@ -51,16 +63,12 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
         }
     }
 
-    // Update journey list
     public void submitRows(List<JourneyRow> newRows) {
-
         rows.clear();
         rows.addAll(newRows);
-
         notifyDataSetChanged();
     }
 
-    // Create each journey card
     @NonNull
     @Override
     public JourneyViewHolder onCreateViewHolder(
@@ -77,7 +85,6 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
         return new JourneyViewHolder(binding);
     }
 
-    // Display journey information
     @Override
     public void onBindViewHolder(
             @NonNull JourneyViewHolder holder,
@@ -89,9 +96,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
                 dateFormat.format(row.tripDate)
         );
 
-        holder.b.tripModeText.setText(
-                displayMode(row.mode)
-        );
+        holder.b.tripModeText.setText(displayMode(row.mode));
 
         holder.b.tripDistanceText.setText(
                 String.format(
@@ -101,7 +106,6 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
                 )
         );
 
-        // Display CO2 only when an estimate is available
         if ("estimated".equals(row.estimateStatus)
                 && row.co2eKg != null) {
 
@@ -114,52 +118,33 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
             );
 
         } else {
-
-            holder.b.tripCo2Text.setText(
-                    "CO₂ estimate unavailable"
-            );
+            holder.b.tripCo2Text.setText("CO₂ estimate unavailable");
         }
 
-        // Display journey note
-        if (row.note == null ||
-                row.note.trim().isEmpty()) {
+        holder.b.tripNoteText.setText(
+                row.note == null || row.note.trim().isEmpty()
+                        ? "No note"
+                        : row.note
+        );
 
-            holder.b.tripNoteText.setText("No note");
-
-        } else {
-
-            holder.b.tripNoteText.setText(row.note);
-        }
+        // Open the selected journey when its card is tapped
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onJourneyClick(row.tripId);
+            }
+        });
     }
 
-    // Convert database mode into readable text
     private String displayMode(String mode) {
-
         switch (mode) {
-
-            case "walk":
-                return "Walking";
-
-            case "bicycle":
-                return "Bicycle";
-
-            case "bus":
-                return "Bus";
-
-            case "train":
-                return "Train";
-
-            case "car":
-                return "Car";
-
-            case "motorcycle":
-                return "Motorcycle";
-
-            case "rideshare":
-                return "Carpool";
-
-            default:
-                return "Other";
+            case "walk": return "Walking";
+            case "bicycle": return "Bicycle";
+            case "bus": return "Bus";
+            case "train": return "Train";
+            case "car": return "Car";
+            case "motorcycle": return "Motorcycle";
+            case "rideshare": return "Carpool";
+            default: return "Other";
         }
     }
 
@@ -168,17 +153,12 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
         return rows.size();
     }
 
-    // ViewHolder
-    static class JourneyViewHolder
-            extends RecyclerView.ViewHolder {
+    static class JourneyViewHolder extends RecyclerView.ViewHolder {
 
         final ItemJourneyHistoryBinding b;
 
-        JourneyViewHolder(
-                ItemJourneyHistoryBinding binding) {
-
+        JourneyViewHolder(ItemJourneyHistoryBinding binding) {
             super(binding.getRoot());
-
             b = binding;
         }
     }
