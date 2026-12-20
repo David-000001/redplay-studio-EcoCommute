@@ -22,7 +22,6 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
     private final SimpleDateFormat dateFormat =
             new SimpleDateFormat("EEE, dd MMM yyyy", Locale.getDefault());
 
-    // Listener for opening a selected journey
     public interface OnJourneyClickListener {
         void onJourneyClick(String tripId);
     }
@@ -33,7 +32,6 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
         this.listener = listener;
     }
 
-    // Journey data model
     public static class JourneyRow {
         public final String tripId;
         public final Date tripDate;
@@ -126,7 +124,6 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.JourneyV
                         : row.note
         );
 
-        // Open the selected journey when its card is tapped
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onJourneyClick(row.tripId);
