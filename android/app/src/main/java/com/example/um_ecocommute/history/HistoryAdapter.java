@@ -1,4 +1,4 @@
-git log --oneline --decorate -5git log --oneline --decorate -5package com.example.um_ecocommute.history;
+package com.example.um_ecocommute.history;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
