@@ -1,4 +1,3 @@
-
 package com.example.um_ecocommute.history;
 
 import android.os.Bundle;
@@ -11,8 +10,10 @@ import android.widget.ArrayAdapter;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.um_ecocommute.EcoCommuteApplication;
+import com.example.um_ecocommute.MainActivity;
 import com.example.um_ecocommute.auth.AuthRepository;
 import com.example.um_ecocommute.databinding.FragmentJourneyHistoryBinding;
 import com.google.firebase.auth.FirebaseAuth;
@@ -32,11 +33,10 @@ public class HistoryFragment extends Fragment {
     private AuthRepository accounts;
     private FirebaseAuth.AuthStateListener authListener;
     private String currentUid;
+    private HistoryAdapter adapter;
 
     private final List<HistoryAdapter.JourneyRow> allRows =
             new ArrayList<>();
-
-    private HistoryAdapter adapter;
 
     private final String[] modeLabels = {
             "All modes", "Walk", "Bicycle", "Bus", "Train",
@@ -64,9 +64,15 @@ public class HistoryFragment extends Fragment {
         );
 
         adapter = new HistoryAdapter();
+
+        b.historyRecycler.setLayoutManager(
+                new LinearLayoutManager(requireContext())
+        );
+
         b.historyRecycler.setAdapter(adapter);
 
-        // Transport mode dropdown
+        adapter.setOnJourneyClickListener(this::openJourneyForEdit);
+
         ArrayAdapter<String> modeAdapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
@@ -79,7 +85,6 @@ public class HistoryFragment extends Fragment {
 
         b.modeSpinner.setAdapter(modeAdapter);
 
-        // Period dropdown
         ArrayAdapter<String> periodAdapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
@@ -91,13 +96,11 @@ public class HistoryFragment extends Fragment {
         );
 
         b.periodSpinner.setAdapter(periodAdapter);
-
-        // Default period: All
         b.periodSpinner.setSelection(2);
 
-        // Apply filters when mode changes
-        b.modeSpinner.setOnItemSelectedListener(
+        AdapterView.OnItemSelectedListener filterListener =
                 new AdapterView.OnItemSelectedListener() {
+
                     @Override
                     public void onItemSelected(
                             AdapterView<?> parent,
@@ -108,39 +111,16 @@ public class HistoryFragment extends Fragment {
                     }
 
                     @Override
-                    public void onNothingSelected(
-                            AdapterView<?> parent) {
+                    public void onNothingSelected(AdapterView<?> parent) {
                         applyFilters();
                     }
-                }
-        );
+                };
 
-        // Apply filters when period changes
-        b.periodSpinner.setOnItemSelectedListener(
-                new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(
-                            AdapterView<?> parent,
-                            View view,
-                            int position,
-                            long id) {
-                        applyFilters();
-                    }
+        b.modeSpinner.setOnItemSelectedListener(filterListener);
+        b.periodSpinner.setOnItemSelectedListener(filterListener);
 
-                    @Override
-                    public void onNothingSelected(
-                            AdapterView<?> parent) {
-                        applyFilters();
-                    }
-                }
-        );
+        b.clearFiltersButton.setOnClickListener(v -> clearFilters());
 
-        // Clear filters
-        b.clearFiltersButton.setOnClickListener(
-                v -> clearFilters()
-        );
-
-        // Back button
         b.backButton.setOnClickListener(v ->
                 requireActivity()
                         .getOnBackPressedDispatcher()
@@ -148,6 +128,12 @@ public class HistoryFragment extends Fragment {
         );
 
         return b.getRoot();
+    }
+
+    private void openJourneyForEdit(String tripId) {
+        if (tripId == null || tripId.trim().isEmpty()) return;
+
+        ((MainActivity) requireActivity()).openJourneyForEdit(tripId);
     }
 
     @Override
@@ -158,9 +144,7 @@ public class HistoryFragment extends Fragment {
                 requireActivity().getApplication()).repository();
 
         if (accounts == null) {
-            showMessage(
-                    "Firebase is not configured. Please check the build configuration."
-            );
+            showMessage("Firebase is not configured.");
             return;
         }
 
@@ -171,15 +155,8 @@ public class HistoryFragment extends Fragment {
             if (uid == null) {
                 currentUid = null;
                 allRows.clear();
-
-                if (adapter != null) {
-                    adapter.submitRows(new ArrayList<>());
-                }
-
-                showMessage(
-                        "Please sign in to view your journey history."
-                );
-
+                adapter.submitRows(new ArrayList<>());
+                showMessage("Please sign in to view your journey history.");
                 setLoading(false);
                 return;
             }
@@ -194,12 +171,9 @@ public class HistoryFragment extends Fragment {
         accounts.auth.addAuthStateListener(authListener);
     }
 
-    // Load saved journeys from Firestore
     private void loadJourneys(FirebaseAuth auth) {
 
-        if (b == null || currentUid == null) {
-            return;
-        }
+        if (b == null || currentUid == null) return;
 
         setLoading(true);
         showMessage("Loading your journeys...");
@@ -215,22 +189,18 @@ public class HistoryFragment extends Fragment {
                 .addOnCompleteListener(task -> {
 
                     if (b == null ||
-                            !requestedUid.equals(currentUid)) {
-                        return;
-                    }
+                            !requestedUid.equals(currentUid)) return;
 
                     setLoading(false);
 
                     if (!task.isSuccessful()) {
-
                         Exception error = task.getException();
 
                         showMessage(
-                                "Could not load your journeys. Check your connection."
+                                "Could not load journeys. "
                                         + (error == null ? "" :
-                                        "\n" + error.getLocalizedMessage())
+                                        error.getLocalizedMessage())
                         );
-
                         return;
                     }
 
@@ -247,14 +217,7 @@ public class HistoryFragment extends Fragment {
 
                         if (tripDate == null ||
                                 mode == null ||
-                                distanceNumber == null) {
-                            continue;
-                        }
-
-                        double distance = distanceNumber.doubleValue();
-
-                        String estimateStatus =
-                                doc.getString("estimateStatus");
+                                distanceNumber == null) continue;
 
                         Number co2Number =
                                 (Number) doc.get("co2eKg");
@@ -263,17 +226,15 @@ public class HistoryFragment extends Fragment {
                                 ? null
                                 : co2Number.doubleValue();
 
-                        String note = doc.getString("note");
-
                         allRows.add(
                                 new HistoryAdapter.JourneyRow(
                                         doc.getId(),
                                         tripDate,
                                         mode,
-                                        distance,
-                                        estimateStatus,
+                                        distanceNumber.doubleValue(),
+                                        doc.getString("estimateStatus"),
                                         co2e,
-                                        note
+                                        doc.getString("note")
                                 )
                         );
                     }
@@ -282,43 +243,29 @@ public class HistoryFragment extends Fragment {
                 });
     }
 
-    // Clear both filters
     private void clearFilters() {
-
         if (b == null) return;
 
         b.modeSpinner.setSelection(0);
         b.periodSpinner.setSelection(2);
-
         applyFilters();
     }
 
-    // Calculate the beginning of the selected period
     private Long getPeriodStart() {
 
         if (b == null) return null;
 
-        int position =
-                b.periodSpinner.getSelectedItemPosition();
-
+        int position = b.periodSpinner.getSelectedItemPosition();
         Calendar calendar = Calendar.getInstance();
 
         if (position == 0) {
-
-            // Beginning of this week
             calendar.set(
                     Calendar.DAY_OF_WEEK,
                     calendar.getFirstDayOfWeek()
             );
-
         } else if (position == 1) {
-
-            // Beginning of this month
             calendar.set(Calendar.DAY_OF_MONTH, 1);
-
         } else {
-
-            // All journeys
             return null;
         }
 
@@ -330,17 +277,14 @@ public class HistoryFragment extends Fragment {
         return calendar.getTimeInMillis();
     }
 
-    // Apply period and transport mode filters
     private void applyFilters() {
 
         if (b == null || adapter == null) return;
 
-        int modePosition =
-                b.modeSpinner.getSelectedItemPosition();
+        int modePosition = b.modeSpinner.getSelectedItemPosition();
 
         String selectedMode =
-                modePosition >= 0 &&
-                modePosition < modeValues.length
+                modePosition >= 0 && modePosition < modeValues.length
                         ? modeValues[modePosition]
                         : "";
 
@@ -355,48 +299,24 @@ public class HistoryFragment extends Fragment {
 
             long tripMillis = row.tripDate.getTime();
 
-            // Transport mode filter
-            if (!selectedMode.isEmpty() &&
-                    !selectedMode.equals(row.mode)) {
-                continue;
-            }
+            if (!selectedMode.isEmpty()
+                    && !selectedMode.equals(row.mode)) continue;
 
-            // Period filter
-            if (periodStart != null &&
-                    tripMillis < periodStart) {
-                continue;
-            }
+            if (periodStart != null && tripMillis < periodStart) continue;
 
-            // Do not include future-dated journeys
-            if (tripMillis > now) {
-                continue;
-            }
+            if (tripMillis > now) continue;
 
             filtered.add(row);
         }
 
-        // Firestore already returns newest journeys first
         adapter.submitRows(filtered);
 
         if (allRows.isEmpty()) {
-
-            showMessage(
-                    "No journeys saved yet. Add a journey first."
-            );
-
+            showMessage("No journeys saved yet. Add a journey first.");
         } else if (filtered.isEmpty()) {
-
-            showMessage(
-                    "No journeys match these filters. Try clearing your filters."
-            );
-
+            showMessage("No journeys match these filters.");
         } else {
-
-            showMessage(
-                    filtered.size() + " journey" +
-                            (filtered.size() == 1 ? "" : "s") +
-                            " found."
-            );
+            showMessage(filtered.size() + " journey(s) found.");
         }
     }
 
@@ -414,10 +334,7 @@ public class HistoryFragment extends Fragment {
     }
 
     private void showMessage(String message) {
-
-        if (b != null) {
-            b.statusText.setText(message);
-        }
+        if (b != null) b.statusText.setText(message);
     }
 
     @Override
@@ -425,6 +342,7 @@ public class HistoryFragment extends Fragment {
 
         if (accounts != null && authListener != null) {
             accounts.auth.removeAuthStateListener(authListener);
+            authListener = null;
         }
 
         super.onStop();
@@ -432,9 +350,8 @@ public class HistoryFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-
         b = null;
-
+        adapter = null;
         super.onDestroyView();
     }
 }
