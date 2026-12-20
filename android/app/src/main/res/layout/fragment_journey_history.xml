@@ -11,14 +11,12 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Back button -->
         <Button
             android:id="@+id/backButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Back" />
 
-        <!-- Screen title -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -29,7 +27,6 @@
             android:layout_marginTop="12dp"
             android:layout_marginBottom="16dp" />
 
-        <!-- Transport mode filter -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -44,41 +41,21 @@
             android:layout_height="48dp"
             android:backgroundTint="#4CAF50" />
 
-        <!-- Date filter buttons -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Filter by date"
+            android:text="Filter by period"
             android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="6dp" />
 
-        <LinearLayout
+        <Spinner
+            android:id="@+id/periodSpinner"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_height="48dp"
+            android:backgroundTint="#4CAF50" />
 
-            <Button
-                android:id="@+id/fromDateButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="From date"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/toDateButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:text="To date"
-                android:textSize="12sp" />
-
-        </LinearLayout>
-
-        <!-- Clear filters -->
         <Button
             android:id="@+id/clearFiltersButton"
             android:layout_width="match_parent"
@@ -86,7 +63,6 @@
             android:text="Clear Filters"
             android:layout_marginTop="8dp" />
 
-        <!-- Loading indicator -->
         <ProgressBar
             android:id="@+id/loadingProgress"
             android:layout_width="wrap_content"
@@ -95,7 +71,6 @@
             android:visibility="gone"
             android:layout_marginTop="16dp" />
 
-        <!-- Status message -->
         <TextView
             android:id="@+id/statusText"
             android:layout_width="match_parent"
@@ -106,7 +81,6 @@
             android:padding="12dp"
             android:layout_marginTop="12dp" />
 
-        <!-- Journey history list -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/historyRecycler"
             android:layout_width="match_parent"
