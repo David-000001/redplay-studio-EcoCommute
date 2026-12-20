@@ -1,13 +1,12 @@
+
 package com.example.um_ecocommute.history;
 
-import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,12 +21,10 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.Source;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 public class HistoryFragment extends Fragment {
 
@@ -41,9 +38,6 @@ public class HistoryFragment extends Fragment {
 
     private HistoryAdapter adapter;
 
-    private Long fromDateMillis = null;
-    private Long toDateMillis = null;
-
     private final String[] modeLabels = {
             "All modes", "Walk", "Bicycle", "Bus", "Train",
             "Car", "Motorcycle", "Carpool"
@@ -54,8 +48,9 @@ public class HistoryFragment extends Fragment {
             "car", "motorcycle", "rideshare"
     };
 
-    private final SimpleDateFormat dateFormat =
-            new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
+    private final String[] periodLabels = {
+            "This week", "This month", "All"
+    };
 
     @Nullable
     @Override
@@ -71,22 +66,38 @@ public class HistoryFragment extends Fragment {
         adapter = new HistoryAdapter();
         b.historyRecycler.setAdapter(adapter);
 
-        // Transport mode filter
-        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
+        // Transport mode dropdown
+        ArrayAdapter<String> modeAdapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
                 modeLabels
         );
 
-        spinnerAdapter.setDropDownViewResource(
+        modeAdapter.setDropDownViewResource(
                 android.R.layout.simple_spinner_dropdown_item
         );
 
-        b.modeSpinner.setAdapter(spinnerAdapter);
+        b.modeSpinner.setAdapter(modeAdapter);
 
+        // Period dropdown
+        ArrayAdapter<String> periodAdapter = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                periodLabels
+        );
+
+        periodAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        b.periodSpinner.setAdapter(periodAdapter);
+
+        // Default period: All
+        b.periodSpinner.setSelection(2);
+
+        // Apply filters when mode changes
         b.modeSpinner.setOnItemSelectedListener(
                 new AdapterView.OnItemSelectedListener() {
-
                     @Override
                     public void onItemSelected(
                             AdapterView<?> parent,
@@ -104,13 +115,24 @@ public class HistoryFragment extends Fragment {
                 }
         );
 
-        // Date filters
-        b.fromDateButton.setOnClickListener(
-                v -> chooseDate(true)
-        );
+        // Apply filters when period changes
+        b.periodSpinner.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(
+                            AdapterView<?> parent,
+                            View view,
+                            int position,
+                            long id) {
+                        applyFilters();
+                    }
 
-        b.toDateButton.setOnClickListener(
-                v -> chooseDate(false)
+                    @Override
+                    public void onNothingSelected(
+                            AdapterView<?> parent) {
+                        applyFilters();
+                    }
+                }
         );
 
         // Clear filters
@@ -124,21 +146,6 @@ public class HistoryFragment extends Fragment {
                         .getOnBackPressedDispatcher()
                         .onBackPressed()
         );
-
-        // Restore selected dates
-        if (savedInstanceState != null) {
-            if (savedInstanceState.containsKey("fromDate")) {
-                fromDateMillis =
-                        savedInstanceState.getLong("fromDate");
-            }
-
-            if (savedInstanceState.containsKey("toDate")) {
-                toDateMillis =
-                        savedInstanceState.getLong("toDate");
-            }
-        }
-
-        updateDateButtonLabels();
 
         return b.getRoot();
     }
@@ -164,7 +171,10 @@ public class HistoryFragment extends Fragment {
             if (uid == null) {
                 currentUid = null;
                 allRows.clear();
-                adapter.submitRows(new ArrayList<>());
+
+                if (adapter != null) {
+                    adapter.submitRows(new ArrayList<>());
+                }
 
                 showMessage(
                         "Please sign in to view your journey history."
@@ -184,7 +194,7 @@ public class HistoryFragment extends Fragment {
         accounts.auth.addAuthStateListener(authListener);
     }
 
-    // Load journeys belonging to the signed-in user
+    // Load saved journeys from Firestore
     private void loadJourneys(FirebaseAuth auth) {
 
         if (b == null || currentUid == null) {
@@ -192,7 +202,7 @@ public class HistoryFragment extends Fragment {
         }
 
         setLoading(true);
-        b.statusText.setText("Loading your journeys...");
+        showMessage("Loading your journeys...");
 
         String requestedUid = currentUid;
 
@@ -200,10 +210,7 @@ public class HistoryFragment extends Fragment {
                 .collection("users")
                 .document(requestedUid)
                 .collection("trips")
-                .orderBy(
-                        "tripDate",
-                        Query.Direction.DESCENDING
-                )
+                .orderBy("tripDate", Query.Direction.DESCENDING)
                 .get(Source.SERVER)
                 .addOnCompleteListener(task -> {
 
@@ -232,32 +239,35 @@ public class HistoryFragment extends Fragment {
                     for (DocumentSnapshot doc :
                             task.getResult().getDocuments()) {
 
-                        Date tripDate =
-                                doc.getDate("tripDate");
+                        Date tripDate = doc.getDate("tripDate");
+                        String mode = doc.getString("mode");
 
-                        String mode =
-                                doc.getString("mode");
-
-                        Double distance =
-                                doc.getDouble("distanceKm");
+                        Number distanceNumber =
+                                (Number) doc.get("distanceKm");
 
                         if (tripDate == null ||
                                 mode == null ||
-                                distance == null) {
+                                distanceNumber == null) {
                             continue;
                         }
+
+                        double distance = distanceNumber.doubleValue();
 
                         String estimateStatus =
                                 doc.getString("estimateStatus");
 
-                        Double co2e =
-                                doc.getDouble("co2eKg");
+                        Number co2Number =
+                                (Number) doc.get("co2eKg");
 
-                        String note =
-                                doc.getString("note");
+                        Double co2e = co2Number == null
+                                ? null
+                                : co2Number.doubleValue();
+
+                        String note = doc.getString("note");
 
                         allRows.add(
                                 new HistoryAdapter.JourneyRow(
+                                        doc.getId(),
                                         tripDate,
                                         mode,
                                         distance,
@@ -272,163 +282,100 @@ public class HistoryFragment extends Fragment {
                 });
     }
 
-    // Open date picker
-    private void chooseDate(boolean chooseFromDate) {
-
-        Calendar initial = Calendar.getInstance();
-
-        Long current = chooseFromDate
-                ? fromDateMillis : toDateMillis;
-
-        if (current != null) {
-            initial.setTimeInMillis(current);
-        }
-
-        DatePickerDialog picker = new DatePickerDialog(
-                requireContext(),
-
-                (view, year, month, dayOfMonth) -> {
-
-                    Calendar chosen = Calendar.getInstance();
-                    chosen.clear();
-
-                    chosen.set(year, month, dayOfMonth);
-
-                    long chosenMillis =
-                            chosen.getTimeInMillis();
-
-                    if (chooseFromDate) {
-
-                        if (toDateMillis != null &&
-                                chosenMillis > toDateMillis) {
-
-                            Toast.makeText(
-                                    requireContext(),
-                                    "Start date cannot be after end date.",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-
-                            return;
-                        }
-
-                        fromDateMillis = chosenMillis;
-
-                    } else {
-
-                        if (fromDateMillis != null &&
-                                chosenMillis < fromDateMillis) {
-
-                            Toast.makeText(
-                                    requireContext(),
-                                    "End date cannot be before start date.",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-
-                            return;
-                        }
-
-                        toDateMillis = chosenMillis;
-                    }
-
-                    updateDateButtonLabels();
-                    applyFilters();
-                },
-
-                initial.get(Calendar.YEAR),
-                initial.get(Calendar.MONTH),
-                initial.get(Calendar.DAY_OF_MONTH)
-        );
-
-        picker.getDatePicker().setMaxDate(
-                System.currentTimeMillis()
-        );
-
-        picker.show();
-    }
-
-    // Clear all filters
+    // Clear both filters
     private void clearFilters() {
 
-        fromDateMillis = null;
-        toDateMillis = null;
+        if (b == null) return;
 
         b.modeSpinner.setSelection(0);
+        b.periodSpinner.setSelection(2);
 
-        updateDateButtonLabels();
         applyFilters();
     }
 
-    // Update date button text
-    private void updateDateButtonLabels() {
+    // Calculate the beginning of the selected period
+    private Long getPeriodStart() {
 
-        if (b == null) return;
-
-        b.fromDateButton.setText(
-                fromDateMillis == null
-                        ? "From date"
-                        : "From: " + dateFormat.format(
-                        new Date(fromDateMillis)
-                )
-        );
-
-        b.toDateButton.setText(
-                toDateMillis == null
-                        ? "To date"
-                        : "To: " + dateFormat.format(
-                        new Date(toDateMillis)
-                )
-        );
-    }
-
-    // Apply transport and date filters
-    private void applyFilters() {
-
-        if (b == null) return;
+        if (b == null) return null;
 
         int position =
+                b.periodSpinner.getSelectedItemPosition();
+
+        Calendar calendar = Calendar.getInstance();
+
+        if (position == 0) {
+
+            // Beginning of this week
+            calendar.set(
+                    Calendar.DAY_OF_WEEK,
+                    calendar.getFirstDayOfWeek()
+            );
+
+        } else if (position == 1) {
+
+            // Beginning of this month
+            calendar.set(Calendar.DAY_OF_MONTH, 1);
+
+        } else {
+
+            // All journeys
+            return null;
+        }
+
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+
+        return calendar.getTimeInMillis();
+    }
+
+    // Apply period and transport mode filters
+    private void applyFilters() {
+
+        if (b == null || adapter == null) return;
+
+        int modePosition =
                 b.modeSpinner.getSelectedItemPosition();
 
         String selectedMode =
-                position >= 0 && position < modeValues.length
-                        ? modeValues[position] : "";
+                modePosition >= 0 &&
+                modePosition < modeValues.length
+                        ? modeValues[modePosition]
+                        : "";
+
+        Long periodStart = getPeriodStart();
 
         List<HistoryAdapter.JourneyRow> filtered =
                 new ArrayList<>();
+
+        long now = System.currentTimeMillis();
 
         for (HistoryAdapter.JourneyRow row : allRows) {
 
             long tripMillis = row.tripDate.getTime();
 
+            // Transport mode filter
             if (!selectedMode.isEmpty() &&
                     !selectedMode.equals(row.mode)) {
                 continue;
             }
 
-            if (fromDateMillis != null &&
-                    tripMillis < fromDateMillis) {
+            // Period filter
+            if (periodStart != null &&
+                    tripMillis < periodStart) {
                 continue;
             }
 
-            if (toDateMillis != null) {
-
-                Calendar endExclusive =
-                        Calendar.getInstance();
-
-                endExclusive.setTimeInMillis(toDateMillis);
-
-                endExclusive.add(
-                        Calendar.DAY_OF_MONTH, 1
-                );
-
-                if (tripMillis >=
-                        endExclusive.getTimeInMillis()) {
-                    continue;
-                }
+            // Do not include future-dated journeys
+            if (tripMillis > now) {
+                continue;
             }
 
             filtered.add(row);
         }
 
+        // Firestore already returns newest journeys first
         adapter.submitRows(filtered);
 
         if (allRows.isEmpty()) {
@@ -445,10 +392,10 @@ public class HistoryFragment extends Fragment {
 
         } else {
 
-            b.statusText.setText(
-                    filtered.size() + " journey"
-                            + (filtered.size() == 1
-                            ? "" : "ies") + " found."
+            showMessage(
+                    filtered.size() + " journey" +
+                            (filtered.size() == 1 ? "" : "s") +
+                            " found."
             );
         }
     }
@@ -461,9 +408,8 @@ public class HistoryFragment extends Fragment {
                 loading ? View.VISIBLE : View.GONE
         );
 
-        b.fromDateButton.setEnabled(!loading);
-        b.toDateButton.setEnabled(!loading);
         b.modeSpinner.setEnabled(!loading);
+        b.periodSpinner.setEnabled(!loading);
         b.clearFiltersButton.setEnabled(!loading);
     }
 
@@ -472,21 +418,6 @@ public class HistoryFragment extends Fragment {
         if (b != null) {
             b.statusText.setText(message);
         }
-    }
-
-    @Override
-    public void onSaveInstanceState(
-            @NonNull Bundle outState) {
-
-        if (fromDateMillis != null) {
-            outState.putLong("fromDate", fromDateMillis);
-        }
-
-        if (toDateMillis != null) {
-            outState.putLong("toDate", toDateMillis);
-        }
-
-        super.onSaveInstanceState(outState);
     }
 
     @Override
@@ -507,4 +438,3 @@ public class HistoryFragment extends Fragment {
         super.onDestroyView();
     }
 }
-
