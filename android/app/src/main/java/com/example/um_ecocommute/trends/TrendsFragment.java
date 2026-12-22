@@ -29,6 +29,8 @@ import java.util.Locale;
  */
 public class TrendsFragment extends Fragment {
 
+    private static final String KEY_SHOW_BY_MODE = "key_show_by_mode";
+
     private FragmentTrendsBinding b;
     private AuthRepository accounts;
     private FirebaseAuth.AuthStateListener authListener;
@@ -37,8 +39,22 @@ public class TrendsFragment extends Fragment {
     private boolean showByMode = true;
 
     @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            showByMode = savedInstanceState.getBoolean(KEY_SHOW_BY_MODE, true);
+        }
+    }
+
+    @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup parent, Bundle state) {
         b = FragmentTrendsBinding.inflate(inflater, parent, false);
+
+        if (showByMode) {
+            b.groupChipGroup.check(R.id.chip_by_mode);
+        } else {
+            b.groupChipGroup.check(R.id.chip_by_week);
+        }
 
         b.groupChipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
             showByMode = checkedIds.contains(R.id.chip_by_mode);
@@ -124,7 +140,7 @@ public class TrendsFragment extends Fragment {
     }
 
     private void renderSummaryHeader() {
-        if (b == null || currentSummary == null) return;
+        if (!isAdded() || b == null || currentSummary == null) return;
         b.totalDistanceText.setText(currentSummary.getFormattedTotalDistance());
         b.totalEmissionsText.setText(currentSummary.getFormattedTotalCo2e());
         b.avgIntensityText.setText("Average Intensity: " + currentSummary.getFormattedAvgIntensity());
@@ -136,7 +152,7 @@ public class TrendsFragment extends Fragment {
     }
 
     private void renderTrendsList() {
-        if (b == null || currentSummary == null) return;
+        if (!isAdded() || b == null || currentSummary == null || getContext() == null) return;
         b.trendsContainer.removeAllViews();
 
         List<TrendItem> items = showByMode ? currentSummary.getModeTrends() : currentSummary.getWeeklyTrends();
@@ -170,7 +186,7 @@ public class TrendsFragment extends Fragment {
     }
 
     private void renderEmptyState(String message) {
-        if (b == null) return;
+        if (!isAdded() || b == null) return;
         b.totalDistanceText.setText("0.00 km");
         b.totalEmissionsText.setText("0.000 kg CO₂e");
         b.avgIntensityText.setText("Average Intensity: 0.000 kg/km");
@@ -179,12 +195,12 @@ public class TrendsFragment extends Fragment {
     }
 
     private void setLoading(boolean loading) {
-        if (b == null) return;
+        if (!isAdded() || b == null) return;
         b.loadingProgress.setVisibility(loading ? View.VISIBLE : View.GONE);
     }
 
     private void showMessage(String message) {
-        if (b != null) b.statusText.setText(message);
+        if (isAdded() && b != null) b.statusText.setText(message);
     }
 
     private void detachTripsListener() {
@@ -192,6 +208,12 @@ public class TrendsFragment extends Fragment {
             tripsListener.remove();
             tripsListener = null;
         }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(KEY_SHOW_BY_MODE, showByMode);
     }
 
     @Override

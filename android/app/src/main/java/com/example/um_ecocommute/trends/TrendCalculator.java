@@ -20,9 +20,6 @@ import java.util.TreeMap;
  */
 public class TrendCalculator {
 
-    private static final SimpleDateFormat WEEK_FORMAT =
-            new SimpleDateFormat("dd MMM", Locale.ENGLISH);
-
     /**
      * Calculates personal commute summary and trend breakdowns from a list of trip records.
      * Recomputing from the current list guarantees edits and deletes update totals exactly once.
@@ -158,7 +155,8 @@ public class TrendCalculator {
         String getWeekLabel() {
             Date start = new Date(weekStartMillis);
             Date end = new Date(weekStartMillis + 6L * 24L * 3600L * 1000L);
-            return WEEK_FORMAT.format(start) + " - " + WEEK_FORMAT.format(end);
+            SimpleDateFormat formatter = new SimpleDateFormat("dd MMM", Locale.ENGLISH);
+            return formatter.format(start) + " - " + formatter.format(end);
         }
     }
 }
