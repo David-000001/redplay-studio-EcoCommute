@@ -120,6 +120,7 @@ public class HistoryFragment extends Fragment {
         b.periodSpinner.setOnItemSelectedListener(filterListener);
 
         b.clearFiltersButton.setOnClickListener(v -> clearFilters());
+        b.viewTrendsButton.setOnClickListener(v -> ((MainActivity) requireActivity()).navigate("/trends"));
 
         b.backButton.setOnClickListener(v ->
                 requireActivity()

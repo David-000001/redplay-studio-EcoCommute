@@ -32,13 +32,14 @@ ChatGPT assisted the leader with the topic change to UM EcoCommute, including An
 
 10 November 2026: ChatGPT cross-checked repository files, the issue tracker and the revised charter. Changes corrected contributor instructions, clarified the scope of historical Firebase evidence, aligned Android journey/history resource names and removed unused Flutter launcher images. Team review remains pending.
 
-## 10 December 2026 — issue 12 emissions calculation and mode comparison
+## 10 December 2026 — issue 13 personal commute trends
 
 - Member: Riptanto Athaillah Zacky Putra. Tool: Android Studio AI Assistant.
-- Exact user request: "Estimate kg CO₂e from distance and a documented mode factor. Compare modes at the same distance. Label factor scope, version and unavailable estimates."
-- AI-assisted output: `EmissionFactor.java`, `EmissionResult.java`, `EmissionFactors.java`, `EmissionsCalculator.java`, `ModeComparisonItem.java`, `EmissionsComparisonFragment.java`, layout templates (`fragment_emissions_comparison.xml`, `item_mode_comparison.xml`), journey form live calculation integration (`JourneyFormFragment.java`), route navigation (`MainActivity.java`), and comprehensive unit test suite (`EmissionsCalculatorTest.java`).
-- Automated verification: `analyze_file` returned 0 static analysis errors across all newly added and modified classes; unit tests in `EmissionsCalculatorTest.java` verify exact distance x factor math, zero direct emissions for walk/bicycle, unavailable status for unregistered modes, same-distance mode comparisons (saves & % reduction vs car baseline), factor scope/version/source metadata labeling, and distance validation bounds.
-- Privacy & research protection: Participant identities and research responses remain strictly private; factors cite published MY GHG / DEFRA / IPCC 2024 standards without referencing individual user data.
+- Exact user request: "Chart personal distance and estimated emissions by week or mode. Verify that edits and deletes update totals exactly once."
+- AI-assisted output: `TrendItem.java`, `TrendsSummary.java`, `TripRecord.java`, `TrendCalculator.java`, `TrendsFragment.java`, layout templates (`fragment_trends.xml`, `item_trend_row.xml`), history & main activity integration (`MainActivity.java`, `HistoryFragment.java`, `fragment_journey_history.xml`), and unit tests (`TrendCalculatorTest.java`).
+- Automated verification: `analyze_file` returned 0 errors across all classes; Gradle unit tests in `TrendCalculatorTest.java` passed 100%, verifying distance & emissions aggregation, weekly grouping, transport mode grouping, exact single updates on trip edits/deletes, and unavailable factor handling. Live interactive UI test on emulator verified real-time trends rendering.
+- Privacy & research protection: Participant identities and raw research responses remain strictly private; statistics summarize personal user trips locally and securely via Firestore.
+
 
 ## 9 December 2026 — issue 7 journey schema and access rules
 

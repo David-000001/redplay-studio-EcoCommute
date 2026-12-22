@@ -86,6 +86,8 @@ public class MainActivity extends AppCompatActivity {
             screen = new HistoryFragment();
         } else if ("/emissions-comparison".equals(route)) {
             screen = EmissionsComparisonFragment.newInstance(5.0);
+        } else if ("/trends".equals(route)) {
+            screen = new com.example.um_ecocommute.trends.TrendsFragment();
         } else {
             screen = ModuleFragment.forRoute(route);
         }
