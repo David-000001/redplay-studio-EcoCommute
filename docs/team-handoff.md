@@ -3,7 +3,7 @@
 **RedPlay Studio · WIA2007 · Tutorial Group 9**  
 **Lead:** Avijit Chandra Dey
 
-Start with [Android Studio setup](mobile-setup.md). Clone [the repository](https://github.com/David-000001/redplay-studio-EcoCommute), open the `android/` folder in Android Studio, and select `localDebug`. From the repository root run `npm install --prefix security`, then `npm --prefix security run emulators`. In another terminal run `npm --prefix security run seed`. Launch the app on an Android emulator. Sign in with the local fixture `student@foodloop.test` and password `FoodLoop-local-2026!`. The account and navigation screens are the starting point. The mobility screens are ready for assigned feature work.
+Start with [Android Studio setup](mobile-setup.md). Clone [the repository](https://github.com/David-000001/redplay-studio-EcoCommute), open the `android/` folder in Android Studio, and select `localDebug`. From the repository root run `npm install --prefix security`, then `npm --prefix security run emulators`. In another terminal run `npm --prefix security run seed`. Launch the app on an Android emulator. Sign in with the local fixture `student@foodloop.test` and password `FoodLoop-local-2026!`. A second student fixture, `student2@foodloop.test`, uses the same password for privacy checks. The account and navigation screens are the starting point. The mobility screens are ready for assigned feature work.
 
 ## First assignments
 

@@ -110,11 +110,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        JourneyFormFragment fragment = new JourneyFormFragment();
-
-        Bundle args = new Bundle();
-        args.putString("tripId", tripId);
-        fragment.setArguments(args);
+        JourneyFormFragment fragment = JourneyFormFragment.newInstance(tripId);
 
         getSupportFragmentManager()
                 .beginTransaction()
