@@ -51,6 +51,7 @@ public class JourneyFormFragment extends Fragment {
 
     private static final String ARG_OPEN_TRIP_ID = "open_trip_id";
     private boolean requestedTripLoadStarted = false;
+    private boolean rendering = false;
 
     public static JourneyFormFragment newInstance(String tripId) {
         JourneyFormFragment fragment = new JourneyFormFragment();
@@ -222,6 +223,7 @@ public class JourneyFormFragment extends Fragment {
         });
 
         b.modeGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (rendering) return;
             capture();
             renderEmissionPreview();
         });
@@ -230,6 +232,7 @@ public class JourneyFormFragment extends Fragment {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
+                if (rendering) return;
                 capture();
                 renderEmissionPreview();
             }
@@ -868,6 +871,8 @@ public class JourneyFormFragment extends Fragment {
             return;
         }
 
+        rendering = true;
+
         b.dateLayout.setError(null);
         b.distanceLayout.setError(null);
         b.noteLayout.setError(null);
@@ -894,6 +899,8 @@ public class JourneyFormFragment extends Fragment {
         } else {
             b.modeGroup.check(id);
         }
+
+        rendering = false;
 
         boolean enabled = ready();
 

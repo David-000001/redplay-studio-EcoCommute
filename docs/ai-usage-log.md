@@ -49,3 +49,12 @@ ChatGPT assisted the leader with the topic change to UM EcoCommute, including An
 - Automated verification: `cd security && npm run verify` reported 21 tests, 21 pass, 0 fail on the local emulators. Emulator evidence only; nothing was deployed and no cloud credentials were used.
 - Human follow-up: review the contract against WIA2007 requirements, re-run the suite, and record corrections and actual individual time. Neither teammate review nor lecturer sign-off is claimed.
 
+
+## 23 December 2026 — issue 18 NFR-02 journey privacy
+
+- Tool: DeepSeek Harness agent (deepseek-flash) with the Firebase Local Emulator Suite and an Android API 37 emulator.
+- Exact user request: "18: test with two student accounts on the emulator to check that one can't see the other's journeys, and that a retried save doesn't duplicate. That's the privacy evidence (NFR-02) for the video. Target: 24 Dec做出来https://github.com/David-000001/redplay-studio-EcoCommute"
+- AI-assisted output: fixed reopening a saved journey (journey card argument and form render state), added the `student2@foodloop.test` local fixture, added `Nfr02JourneyTest`, captured the two-student and retry flow, and documented the results in `docs/nfr02-emulator-verification.md`.
+- Verification: device flow showed Student A 1 journey, Student B 0 journeys, then Student A still 1 after retry; 12/12 REST isolation checks passed; the rules suite passed 21 tests; Android unit tests passed; `Nfr02JourneyTest` passed on the local API 37 emulator after granting `ACCESS_LOCAL_NETWORK`. No production Firebase project or real accounts were used.
+- Limitations: local emulator evidence only; concurrent edits and aggregate consistency remain open under issue #18; the video and raw REST bundle are kept locally because they contain local fixture emails.
+- Human follow-up: review the journey form changes, replay the video flow on a clean emulator, confirm the NFR-02 wording and scope, record actual individual time, and obtain teammate review. No human review or sign-off is claimed here.
