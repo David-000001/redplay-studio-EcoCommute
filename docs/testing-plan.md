@@ -16,3 +16,4 @@ Trace FR-01–15 to actual results. Keep emulator evidence distinct from live de
 ## Recorded evidence
 
 - 23 December 2026: [NFR-02 two-student journey privacy and retry](nfr02-emulator-verification.md) — local Firebase emulators; journey isolation and retry only.
+- 25 December 2026: [Weekly mobility summary publication](data-model.md) — local Firestore emulator; 27/27 security tests passed, including 6 publisher tests for suppression, aggregates, idempotence and stale-summary removal. Admin-only reads and client-write denial are covered by the rules suite. Not deployed to the live project.

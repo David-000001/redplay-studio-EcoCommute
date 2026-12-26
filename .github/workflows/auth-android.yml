@@ -45,7 +45,13 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: ./security/node_modules/.bin/firebase emulators:exec --project demo-foodloop-auth --only auth,firestore "node security/seed-emulators.cjs && android/gradlew -p android :app:connectedLocalDebugAndroidTest"
+          script: |
+            adb shell settings put global hide_error_dialogs 1 || true
+            adb shell svc power stayon true || true
+            adb shell input keyevent 224 || true
+            adb shell wm dismiss-keyguard || true
+            adb shell input keyevent 82 || true
+            ./security/node_modules/.bin/firebase emulators:exec --project demo-foodloop-auth --only auth,firestore "node security/seed-emulators.cjs && android/gradlew -p android :app:connectedLocalDebugAndroidTest"
       - name: Archive development APK and reports
         if: always()
         uses: actions/upload-artifact@v4
