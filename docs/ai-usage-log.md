@@ -58,3 +58,12 @@ ChatGPT assisted the leader with the topic change to UM EcoCommute, including An
 - Verification: device flow showed Student A 1 journey, Student B 0 journeys, then Student A still 1 after retry; 12/12 REST isolation checks passed; the rules suite passed 21 tests; Android unit tests passed; `Nfr02JourneyTest` passed on the local API 37 emulator after granting `ACCESS_LOCAL_NETWORK`. No production Firebase project or real accounts were used.
 - Limitations: local emulator evidence only; concurrent edits and aggregate consistency remain open under issue #18; the video and raw REST bundle are kept locally because they contain local fixture emails.
 - Human follow-up: review the journey form changes, replay the video flow on a clean emulator, confirm the NFR-02 wording and scope, record actual individual time, and obtain teammate review. No human review or sign-off is claimed here.
+
+## 25 December 2026 — issue 16 mobility summary publication
+
+- Member: ZHOU RUILIN. Tool: DeepSeek Harness agent (deepseek-flash) with the Firebase Local Emulator Suite.
+- Exact user request: "For #16, could you write a small Admin SDK script (security/publish-summaries.cjs) that reads all trips and writes mobilitySummaries per mode and period, with groups under 5 trips marked suppressed? Han is building the admin screen that reads it. Target 26 Dec."
+- AI-assisted output: `security/publish-summaries.cjs` (weekly ISO aggregation, five-trip suppression, zeroed suppressed totals, idempotent batch writes, stale-summary removal, selected-field reads), `security/tests/publish-summaries.test.cjs`, the `publish-summaries` npm script, and the publication contract in `docs/data-model.md`.
+- Automated verification: `npm --prefix security run verify` reported 27 tests, 27 pass, 0 fail, including 6 publisher tests. A separate emulator CLI run published 2 summaries (1 suppressed) from 10 trips; a second run reported the same result with no duplicates. No live Firebase project was touched.
+- Limitations: local emulator only. The script emits no administrator UI or CSV; those remain with Han's screen. Weekly groups with no trips are not published, unavailable trips do not add to `totalCo2eKg`, and no `all` row is emitted.
+- Human follow-up: review the suppression threshold and week/id contract with Han, run the documented command against the intended environment, and record actual individual time. No teammate review or lecturer sign-off is claimed.

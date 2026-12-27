@@ -54,14 +54,15 @@ public class Nfr02JourneyTest {
     FirebaseFirestore db = FirebaseFirestore.getInstance(
         FirebaseApp.getInstance("foodloop-local"));
     repo.signOut();
-    Tasks.await(repo.signIn("student2@foodloop.test", "FoodLoop-local-2026!"),
-        30, TimeUnit.SECONDS);
+    EmulatorTestSupport.signInWithRetry(
+        repo, "student2@foodloop.test", "FoodLoop-local-2026!");
     String uid = repo.auth.getCurrentUser().getUid();
     clearTrips(db, uid);
     repo.signOut();
 
     try (ActivityScenario<MainActivity> activity =
              ActivityScenario.launch(MainActivity.class)) {
+      EmulatorTestSupport.waitForWindowFocus(activity);
       onView(withId(R.id.accounts)).perform(scrollTo(), click());
       onView(withId(R.id.email)).perform(scrollTo(),
           replaceText("student2@foodloop.test"));
@@ -105,8 +106,8 @@ public class Nfr02JourneyTest {
       assertEquals(1, after.size());
       assertEquals(tripId, after.getDocuments().get(0).getId());
     } finally {
-      Tasks.await(repo.signIn("student2@foodloop.test", "FoodLoop-local-2026!"),
-          30, TimeUnit.SECONDS);
+      EmulatorTestSupport.signInWithRetry(
+          repo, "student2@foodloop.test", "FoodLoop-local-2026!");
       clearTrips(db, repo.auth.getCurrentUser().getUid());
       repo.signOut();
     }
