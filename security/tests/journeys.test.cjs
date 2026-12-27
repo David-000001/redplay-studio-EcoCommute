@@ -14,7 +14,7 @@ const {
 let env;
 test.before(async () => {
   env = await initializeTestEnvironment({
-    projectId: 'demo-foodloop-auth',
+    projectId: 'demo-ecocommute-auth',
     firestore: { rules: fs.readFileSync(path.resolve(__dirname, '../../firestore.rules'), 'utf8') },
   });
 });
