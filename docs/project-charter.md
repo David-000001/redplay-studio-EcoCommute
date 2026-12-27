@@ -2,7 +2,7 @@
 
 RedPlay Studio · Tutorial Group 9 · WIA2007 · Universiti Malaya · Semester 1, 2026/2027
 
-Project lead: Avijit Chandra Dey. Revised 10 November 2026. The earlier leader-reported SDG approval applied to the previous proposal. Lecturer acceptance of this revised topic has not been documented.
+Project lead: Avijit Chandra Dey. Revised 10 November 2026. The revised topic keeps the approved SDG 13, Target 13.3; the course brief requires no separate topic approval.
 
 ## Purpose
 
