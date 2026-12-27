@@ -52,10 +52,10 @@ public class Nfr02JourneyTest {
   public void savedJourneyReopensWithFieldsAndRetryKeepsOneDocument() throws Exception {
     AuthRepository repo = repository();
     FirebaseFirestore db = FirebaseFirestore.getInstance(
-        FirebaseApp.getInstance("foodloop-local"));
+        FirebaseApp.getInstance("ecocommute-local"));
     repo.signOut();
     EmulatorTestSupport.signInWithRetry(
-        repo, "student2@foodloop.test", "FoodLoop-local-2026!");
+        repo, "student2@ecocommute.test", "EcoCommute-local-2026!");
     String uid = repo.auth.getCurrentUser().getUid();
     clearTrips(db, uid);
     repo.signOut();
@@ -65,9 +65,9 @@ public class Nfr02JourneyTest {
       EmulatorTestSupport.waitForWindowFocus(activity);
       onView(withId(R.id.accounts)).perform(scrollTo(), click());
       onView(withId(R.id.email)).perform(scrollTo(),
-          replaceText("student2@foodloop.test"));
+          replaceText("student2@ecocommute.test"));
       onView(withId(R.id.password)).perform(scrollTo(),
-          replaceText("FoodLoop-local-2026!"), closeSoftKeyboard());
+          replaceText("EcoCommute-local-2026!"), closeSoftKeyboard());
       onView(withId(R.id.sign_in)).perform(scrollTo(), click());
       waitText(R.id.profile_summary, "Local student2\nRole: student");
       onView(withId(R.id.back)).perform(scrollTo(), click());
@@ -107,7 +107,7 @@ public class Nfr02JourneyTest {
       assertEquals(tripId, after.getDocuments().get(0).getId());
     } finally {
       EmulatorTestSupport.signInWithRetry(
-          repo, "student2@foodloop.test", "FoodLoop-local-2026!");
+          repo, "student2@ecocommute.test", "EcoCommute-local-2026!");
       clearTrips(db, repo.auth.getCurrentUser().getUid());
       repo.signOut();
     }

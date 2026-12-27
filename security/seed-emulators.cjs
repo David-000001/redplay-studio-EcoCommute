@@ -7,7 +7,7 @@ async function seed() {
   // Set endpoints ourselves so environment variables cannot redirect writes.
   process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
   process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
-  const app = initializeApp({ projectId: 'demo-foodloop-auth' });
+  const app = initializeApp({ projectId: 'demo-ecocommute-auth' });
   try {
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -20,7 +20,7 @@ async function seed() {
     ]) {
       const uid = `local-${name}`;
       const values = {
-        email: `${name}@foodloop.test`, password: 'FoodLoop-local-2026!',
+        email: `${name}@ecocommute.test`, password: 'EcoCommute-local-2026!',
         displayName: `Local ${name}`, emailVerified: true,
       };
       try {

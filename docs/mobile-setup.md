@@ -15,10 +15,10 @@ android\gradlew.bat -p android :app:installLocalDebug
 ```
 On macOS/Linux use `./android/gradlew` instead of `android\gradlew.bat`.
 
-Local mode uses a separate `.local` application ID and named Firebase app, fixed project `demo-foodloop-auth`, and host `10.0.2.2` ports 9099/8080. It never uses cloud credentials. It is only available as a debug variant; there is no local release variant. Cleartext is permitted only in local mode. Physical devices are not configured by this guide.
+Local mode uses a separate `.local` application ID and named Firebase app, fixed project `demo-ecocommute-auth`, and host `10.0.2.2` ports 9099/8080. It never uses cloud credentials. It is only available as a debug variant; there is no local release variant. Cleartext is permitted only in local mode. Physical devices are not configured by this guide.
 
 ## Existing live development backend
-Obtain **google-services.json** from Avijit and save it as **android/app/google-services.json**. It is ignored by Git. Choose **cloudDebug**, sync Gradle and run. The Java source namespace is `com.example.um_ecocommute`. Firebase uses the existing Android application ID: project `um-foodloop`, application ID `com.example.um_foodloop`, default Standard Firestore database in Singapore. Do not create another project or register another package.
+Obtain **google-services.json** from Avijit and save it as **android/app/google-services.json**. It is ignored by Git. Choose **cloudDebug**, sync Gradle and run. The Java source namespace is `com.example.um_ecocommute`. Firebase uses the existing registered identifiers, which cannot be renamed: project `um-foodloop`, application ID `com.example.um_foodloop`, default Standard Firestore database in Singapore. Do not create another project or register another package.
 
 The old `firebase.local.json` and Flutter `--dart-define` commands no longer configure this app. Never distribute the leader's admin password. Each member should register their own account. With no cloud configuration, the cloud app can display its navigation but account actions are disabled; it never falls back to a local or unrelated project. Release signing is not configured and must be handled separately for a final release.
 

@@ -8,7 +8,7 @@ const { initializeApp, deleteApp } = require('firebase-admin/app');
 const { getFirestore, Timestamp } = require('firebase-admin/firestore');
 const { buildSummaries, publishSummaries } = require('../publish-summaries.cjs');
 
-const PROJECT_ID = 'demo-foodloop-auth';
+const PROJECT_ID = 'demo-ecocommute-auth';
 const now = new Date('2026-03-10T08:00:00Z');
 const weekDate = new Date('2026-03-04T00:00:00Z');
 

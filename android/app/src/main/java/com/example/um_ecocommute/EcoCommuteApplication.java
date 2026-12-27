@@ -16,9 +16,9 @@ public class EcoCommuteApplication extends Application {
         FirebaseApp app;
         if (BuildConfig.USE_EMULATORS && BuildConfig.DEBUG) {
             app = FirebaseApp.initializeApp(this, new FirebaseOptions.Builder()
-                .setProjectId("demo-foodloop-auth")
-                .setApplicationId("1:1234567890:android:foodlooplocal")
-                .setApiKey("fake-api-key-for-local-emulators").build(), "foodloop-local");
+                .setProjectId("demo-ecocommute-auth")
+                .setApplicationId("1:1234567890:android:ecocommutelocal")
+                .setApiKey("fake-api-key-for-local-emulators").build(), "ecocommute-local");
         } else {
             app = FirebaseApp.initializeApp(this);
         }
