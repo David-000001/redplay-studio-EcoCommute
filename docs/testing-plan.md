@@ -12,3 +12,7 @@
 | Performance | Measure the workload in NFR-01 and report observed percentiles |
 
 Trace FR-01–15 to actual results. Keep emulator evidence distinct from live deployment evidence.
+
+## Recorded evidence
+
+- 23 December 2026: [NFR-02 two-student journey privacy and retry](nfr02-emulator-verification.md) — local Firebase emulators; journey isolation and retry only.

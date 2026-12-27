@@ -1,0 +1,113 @@
+{
+  "requirement": "NFR-02",
+  "title": "Two-student journey privacy and retry idempotency",
+  "date": "2026-12-23",
+  "status": "passed",
+  "scope": "Local Android app plus Firebase Auth/Firestore emulators. Covers personal journey isolation for two students, admin read denial, and a retried save. Quiz, challenge and reporting evidence is supplied separately by the rules suite.",
+  "environment": {
+    "device": "Android Emulator Medium_Phone_API_37.0",
+    "androidRelease": "17",
+    "apiLevel": 37,
+    "abi": "arm64-v8a",
+    "app": "localDebug 0.2.0 (versionCode 2)",
+    "package": "com.example.um_foodloop.local",
+    "firebase": "Local Emulator Suite: Auth and Firestore, projectId demo-foodloop-auth"
+  },
+  "source": {
+    "branch": "test/issue-18-privacy-retry",
+    "baseCommit": "580821b",
+    "additionalChanges": "Journey card/form state fix, second student fixture, regression test and this documentation."
+  },
+  "accounts": {
+    "studentA": {
+      "email": "student@foodloop.test",
+      "uid": "local-student"
+    },
+    "studentB": {
+      "email": "student2@foodloop.test",
+      "uid": "local-student2"
+    },
+    "admin": {
+      "email": "admin@foodloop.test",
+      "uid": "local-admin"
+    }
+  },
+  "deviceFlow": [
+    {
+      "step": "Student A signs in and saves Public bus, 7.5 km, note 'Student A bus to campus'.",
+      "result": "History shows 1 journey."
+    },
+    {
+      "step": "Student B signs in on the same emulator and build.",
+      "result": "History shows 'No journeys saved yet. Add a journey first.'"
+    },
+    {
+      "step": "Student A signs in again.",
+      "result": "History still shows 1 journey."
+    },
+    {
+      "step": "Student A reopens that journey and taps Save again 47 seconds after the first save.",
+      "result": "Same journey is edited; History still shows 1 journey."
+    }
+  ],
+  "trip": {
+    "id": "7bc2e67e-c855-431b-bd3c-e3509bf2dd25",
+    "createTime": "2026-12-23T14:19:55.560023Z",
+    "updateTimeAfterRetry": "2026-12-23T14:20:42.418056Z",
+    "countBefore": 1,
+    "countAfter": 1,
+    "sameDocumentId": true,
+    "createTimeUnchanged": true,
+    "clientRequestIdEqualsDocumentId": true,
+    "payloadChangedFields": ["updatedAt"]
+  },
+  "restChecks": {
+    "total": 12,
+    "passed": 12,
+    "results": [
+      {"check": "A_list_own_trips", "method": "GET", "status": 200},
+      {"check": "A_get_own_trip", "method": "GET", "status": 200},
+      {"check": "B_list_A_trips", "method": "GET", "status": 403},
+      {"check": "B_get_A_trip", "method": "GET", "status": 403},
+      {"check": "B_patch_A_trip", "method": "PATCH", "status": 403},
+      {"check": "B_delete_A_trip", "method": "DELETE", "status": 403},
+      {"check": "admin_list_A_trips", "method": "GET", "status": 403},
+      {"check": "admin_get_A_trip", "method": "GET", "status": 403},
+      {"check": "A_list_B_trips", "method": "GET", "status": 403},
+      {"check": "A_get_B_trip", "method": "GET", "status": 403},
+      {"check": "B_list_own_trips", "method": "GET", "status": 200},
+      {"check": "A_get_trip_after_denied_tamper", "method": "GET", "status": 200}
+    ]
+  },
+  "automatedTests": [
+    {
+      "command": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm --prefix security test",
+      "result": "21 tests passed"
+    },
+    {
+      "command": "android/gradlew -p android testLocalDebugUnitTest",
+      "result": "passed"
+    },
+    {
+      "command": "adb shell am instrument -w -e class com.example.um_ecocommute.Nfr02JourneyTest com.example.um_foodloop.local.test/androidx.test.runner.AndroidJUnitRunner",
+      "result": "OK (1 test), 10.061 s, after granting android.permission.ACCESS_LOCAL_NETWORK on API 37"
+    }
+  ],
+  "artifacts": {
+    "isolationBoard": "docs/evidence/nfr02-isolation-2026-12-23.png",
+    "retryBoard": "docs/evidence/nfr02-retry-2026-12-23.png",
+    "resultsBoard": "docs/evidence/nfr02-results-2026-12-23.png",
+    "video": {
+      "durationSeconds": 70.3,
+      "sha256": "f320e90f84a236e82e1280890fdd67e2e3288c70e1a09bd965c569f06b7d09cf",
+      "availability": "Local evidence bundle only; the video contains synthetic local fixture emails and is not committed."
+    }
+  },
+  "limitations": [
+    "Local emulators only; no production Firebase project or real accounts were used.",
+    "The device evidence covers personal journeys. Quiz progress, challenge progress and reporting boundaries are exercised by the Firestore rules suite, not by this video.",
+    "The retry updates updatedAt; it preserves the document ID and journey count rather than being bit-for-bit unchanged.",
+    "Concurrent edits and aggregate consistency after edits/deletes are not part of this evidence.",
+    "CI runs instrumentation on Android API 35. Local API 37 testing requires ACCESS_LOCAL_NETWORK to be granted."
+  ]
+}

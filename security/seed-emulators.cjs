@@ -13,6 +13,7 @@ async function seed() {
     const db = getFirestore(app);
     for (const [name, role, vendorStatus] of [
       ['student', 'student', 'none'],
+      ['student2', 'student', 'none'],
       ['vendor', 'vendor', 'approved'],
       ['pending', 'student', 'pending'],
       ['admin', 'admin', 'none'],
@@ -33,7 +34,7 @@ async function seed() {
         createdAt: FieldValue.serverTimestamp(),
       });
     }
-    console.log('Seeded four LOCAL accounts. See docs/team-handoff.md.');
+    console.log('Seeded five LOCAL accounts. See docs/team-handoff.md.');
   } finally {
     await deleteApp(app);
   }

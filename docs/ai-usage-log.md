@@ -32,6 +32,15 @@ ChatGPT assisted the leader with the topic change to UM EcoCommute, including An
 
 10 November 2026: ChatGPT cross-checked repository files, the issue tracker and the revised charter. Changes corrected contributor instructions, clarified the scope of historical Firebase evidence, aligned Android journey/history resource names and removed unused Flutter launcher images. Team review remains pending.
 
+## 10 December 2026 — issue 13 personal commute trends
+
+- Member: Riptanto Athaillah Zacky Putra. Tool: Android Studio AI Assistant.
+- Exact user request: "Chart personal distance and estimated emissions by week or mode. Verify that edits and deletes update totals exactly once."
+- AI-assisted output: `TrendItem.java`, `TrendsSummary.java`, `TripRecord.java`, `TrendCalculator.java`, `TrendsFragment.java`, layout templates (`fragment_trends.xml`, `item_trend_row.xml`), history & main activity integration (`MainActivity.java`, `HistoryFragment.java`, `fragment_journey_history.xml`), and unit tests (`TrendCalculatorTest.java`).
+- Automated verification: `analyze_file` returned 0 errors across all classes; Gradle unit tests in `TrendCalculatorTest.java` passed 100%, verifying distance & emissions aggregation, weekly grouping, transport mode grouping, exact single updates on trip edits/deletes, and unavailable factor handling. Live interactive UI test on emulator verified real-time trends rendering.
+- Privacy & research protection: Participant identities and raw research responses remain strictly private; statistics summarize personal user trips locally and securely via Firestore.
+
+
 ## 9 December 2026 — issue 7 journey schema and access rules
 
 - Member: ZHOU RUILIN. Tool: DeepSeek Harness agent (deepseek-flash) with the Firebase Local Emulator Suite.
@@ -45,3 +54,12 @@ ChatGPT assisted the leader with the topic change to UM EcoCommute, including An
 - Member: Rasha Kultsum Mahdiyah. Tool: Claude (Anthropic).
 - Request summary: how to structure one cited commuting lesson, ideas for five quiz questions with explanations, and formatting `docs/climate-lesson.md` to match the project's methodology notes (no emission factors yet, comparisons described as illustrative). Claude also helped with Git, Android Studio and local setup steps.
 - AI-assisted output: lesson structure, question ideas, wording suggestions, final file layout, `ClimateFragment` skeleton and route in `MainActivity.java`.
+
+## 23 December 2026 — issue 18 NFR-02 journey privacy
+
+- Tool: DeepSeek Harness agent (deepseek-flash) with the Firebase Local Emulator Suite and an Android API 37 emulator.
+- Exact user request: "18: test with two student accounts on the emulator to check that one can't see the other's journeys, and that a retried save doesn't duplicate. That's the privacy evidence (NFR-02) for the video. Target: 24 Dec做出来https://github.com/David-000001/redplay-studio-EcoCommute"
+- AI-assisted output: fixed reopening a saved journey (journey card argument and form render state), added the `student2@foodloop.test` local fixture, added `Nfr02JourneyTest`, captured the two-student and retry flow, and documented the results in `docs/nfr02-emulator-verification.md`.
+- Verification: device flow showed Student A 1 journey, Student B 0 journeys, then Student A still 1 after retry; 12/12 REST isolation checks passed; the rules suite passed 21 tests; Android unit tests passed; `Nfr02JourneyTest` passed on the local API 37 emulator after granting `ACCESS_LOCAL_NETWORK`. No production Firebase project or real accounts were used.
+- Limitations: local emulator evidence only; concurrent edits and aggregate consistency remain open under issue #18; the video and raw REST bundle are kept locally because they contain local fixture emails.
+- Human follow-up: review the journey form changes, replay the video flow on a clean emulator, confirm the NFR-02 wording and scope, record actual individual time, and obtain teammate review. No human review or sign-off is claimed here.

@@ -97,6 +97,41 @@
                 android:id="@+id/note_input" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:inputType="text" android:maxLength="280" />
         </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/emission_card"
+            style="@style/Widget.Material3.CardView.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:id="@+id/emission_preview_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Estimated emissions: select mode and distance"
+                    android:textAppearance="?attr/textAppearanceTitleSmall" />
+                <TextView
+                    android:id="@+id/emission_preview_metadata"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Factor scope, version &amp; citation metadata"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/compare_modes_button"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:minHeight="48dp"
+            android:text="Compare transport modes at this distance" />
+
         <TextView android:id="@+id/journey_status" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginBottom="12dp"
             android:accessibilityLiveRegion="polite" />
