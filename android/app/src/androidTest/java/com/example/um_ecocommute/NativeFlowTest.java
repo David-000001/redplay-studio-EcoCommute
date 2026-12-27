@@ -37,10 +37,10 @@ public class NativeFlowTest {
    try(ActivityScenario<MainActivity> activity=ActivityScenario.launch(MainActivity.class)) {
      EmulatorTestSupport.waitForWindowFocus(activity);
      onView(withId(R.id.climate)).perform(scrollTo(),click());
-     onView(withId(R.id.title)).check(matches(withText(R.string.climate)));
+     onView(withId(R.id.title)).check(matches(withText("Your campus commute and SDG 13.3")));
      activity.recreate();
      EmulatorTestSupport.waitForWindowFocus(activity);
-     onView(withId(R.id.title)).check(matches(withText(R.string.climate)));
+     onView(withId(R.id.title)).check(matches(withText("Your campus commute and SDG 13.3")));
      onView(withId(R.id.back)).perform(scrollTo(),click());
      onView(withId(R.id.accounts)).check(matches(isDisplayed()));
    }
