@@ -1,5 +1,7 @@
 # NFR-02: two-student journey privacy and retry idempotency
 
+> Note (28 December 2026): the local emulator project and fixture logins were later renamed to `demo-ecocommute-auth` and `@ecocommute.test`. This record keeps the names that were actually used during the 23 December run, to match the evidence images.
+
 **Date:** 23 December 2026  
 **Issue:** [#18](https://github.com/David-000001/redplay-studio-EcoCommute/issues/18) · **Video:** [#20](https://github.com/David-000001/redplay-studio-EcoCommute/issues/20)  
 **Result:** Passed for the journey checks below, on local Firebase emulators.

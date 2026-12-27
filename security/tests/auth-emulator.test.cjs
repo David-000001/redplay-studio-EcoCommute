@@ -13,7 +13,7 @@ const {
 
 // This suite only targets local emulators. It is intentionally impossible to
 // run against a production Firebase project by supplying project credentials.
-const projectId = 'demo-foodloop-auth';
+const projectId = 'demo-ecocommute-auth';
 const app = initializeApp({
   apiKey: 'demo-only-not-a-real-firebase-key',
   projectId,
@@ -31,7 +31,7 @@ test.after(async () => {
 });
 
 test('real Firebase client emulator: register, secure profile, login and reset', async () => {
-  const email = `foodloop-${Date.now()}@example.test`;
+  const email = `ecocommute-${Date.now()}@example.test`;
   const password = 'safe-demo-password-2026';
   const registered = await createUserWithEmailAndPassword(auth, email, password);
   const uid = registered.user.uid;

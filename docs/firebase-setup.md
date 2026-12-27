@@ -1,6 +1,6 @@
 # Firebase setup for native Android
 
-The live development project `um-foodloop` is already provisioned: default Standard/native Firestore, Singapore (`asia-southeast1`), Email/Password Auth, deployed rules and owner admin. See [live evidence](live-firebase-verification.md). Do not recreate the project for this migration.
+The live development Firebase project is already provisioned: default Standard/native Firestore, Singapore (`asia-southeast1`), Email/Password Auth, deployed rules and owner admin. Its project ID `um-foodloop` and the registered package below were created before the app was named EcoCommute. Firebase project IDs cannot be renamed, so keep these identifiers. Do not recreate the project.
 
 ## Android configuration
 Use the existing registered app `1:150828310212:android:916bd5ee22a57ad8ba3391`, package `com.example.um_foodloop`. The authorized leader can retrieve its configuration:

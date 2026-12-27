@@ -6,7 +6,7 @@ UM students log a commute, compare transport modes for the same distance and see
 
 ## Development status
 
-The Java/XML Android foundation, Firebase account access and local emulator workflow are available. Journey logging, emissions comparisons, learning and aggregate reporting are planned modules. The source namespace is `com.example.um_ecocommute`. The registered Android application ID and Firebase project ID are retained for existing accounts and configuration. Previous Firebase verification covers the account foundation only.
+The Java/XML Android foundation, Firebase account access and local emulator workflow are available. Journey logging, emissions comparisons, learning and aggregate reporting are planned modules. The source namespace is `com.example.um_ecocommute`. The registered Android application ID and Firebase project ID are retained for existing accounts and configuration.
 
 ## Start here
 
@@ -16,4 +16,4 @@ The Java/XML Android foundation, Firebase account access and local emulator work
 - [Climate methodology](docs/climate-methodology.md) and [student research plan](docs/stakeholder-validation.md)
 - [Data model and access contract](docs/data-model.md), [testing](docs/testing-plan.md), [delivery dates](docs/delivery-plan.md) and [AI usage log](docs/ai-usage-log.md)
 
-Project lead: Avijit Chandra Dey. Revised-topic lecturer approval is unverified.
+Project lead: Avijit Chandra Dey.

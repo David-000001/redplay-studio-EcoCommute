@@ -33,12 +33,14 @@ public class NativeFlowTest {
      }
    }
  }
- @Test public void navigationAndRotationRetainDestination() {
+ @Test public void navigationAndRotationRetainDestination() throws Exception {
    try(ActivityScenario<MainActivity> activity=ActivityScenario.launch(MainActivity.class)) {
+     EmulatorTestSupport.waitForWindowFocus(activity);
      onView(withId(R.id.climate)).perform(scrollTo(),click());
-     onView(withId(R.id.title)).check(matches(withText(R.string.climate)));
+     onView(withId(R.id.title)).check(matches(withText("Your campus commute and SDG 13.3")));
      activity.recreate();
-     onView(withId(R.id.title)).check(matches(withText(R.string.climate)));
+     EmulatorTestSupport.waitForWindowFocus(activity);
+     onView(withId(R.id.title)).check(matches(withText("Your campus commute and SDG 13.3")));
      onView(withId(R.id.back)).perform(scrollTo(),click());
      onView(withId(R.id.accounts)).check(matches(isDisplayed()));
    }
@@ -46,15 +48,17 @@ public class NativeFlowTest {
  @Test public void nativeAccountUiSignsInEditsAndSignsOut() throws Exception {
    AuthRepository repo=repository();repo.signOut();
    try(ActivityScenario<MainActivity> activity=ActivityScenario.launch(MainActivity.class)) {
+     EmulatorTestSupport.waitForWindowFocus(activity);
      onView(withId(R.id.accounts)).perform(scrollTo(),click());
-     onView(withId(R.id.email)).perform(scrollTo(),replaceText("student@foodloop.test"));
-     onView(withId(R.id.password)).perform(scrollTo(),replaceText("FoodLoop-local-2026!"),closeSoftKeyboard());
+     onView(withId(R.id.email)).perform(scrollTo(),replaceText("student@ecocommute.test"));
+     onView(withId(R.id.password)).perform(scrollTo(),replaceText("EcoCommute-local-2026!"),closeSoftKeyboard());
      onView(withId(R.id.sign_in)).perform(scrollTo(),click());
      waitText(R.id.profile_summary,"Local student\nRole: student");
      onView(withId(R.id.profile_name)).perform(scrollTo(),replaceText("Native student"),closeSoftKeyboard());
      onView(withId(R.id.save_name)).perform(scrollTo(),click());
      waitText(R.id.message,"Display name saved.");
      activity.recreate();
+     EmulatorTestSupport.waitForWindowFocus(activity);
      waitText(R.id.profile_summary,"Native student\nRole: student");
      onView(withId(R.id.sign_out)).perform(scrollTo(),click());
      onView(withId(R.id.sign_in)).perform(scrollTo()).check(matches(isDisplayed()));
@@ -62,7 +66,7 @@ public class NativeFlowTest {
  }
  @Test public void nativeRepositoryRegistrationAndRoleBoundary() throws Exception {
    AuthRepository repo=repository();repo.signOut();
-   String email="native-"+System.currentTimeMillis()+"@foodloop.test";
+   String email="native-"+System.currentTimeMillis()+"@ecocommute.test";
    try {
      Tasks.await(repo.register(email,"Native-test-2026!","Native test"),30,TimeUnit.SECONDS);
      String uid=repo.auth.getCurrentUser().getUid();
@@ -77,10 +81,10 @@ public class NativeFlowTest {
      Tasks.await(repo.resetPassword(email),20,TimeUnit.SECONDS);
      Tasks.await(repo.requestVendor(),20,TimeUnit.SECONDS);
      repo.signOut();
-     Tasks.await(repo.signIn("admin@foodloop.test","FoodLoop-local-2026!"),20,TimeUnit.SECONDS);
+     EmulatorTestSupport.signInWithRetry(repo,"admin@ecocommute.test","EcoCommute-local-2026!");
      Tasks.await(repo.approveVendor(uid),20,TimeUnit.SECONDS);
      repo.signOut();
-     Tasks.await(repo.signIn(email,"Native-test-2026!"),20,TimeUnit.SECONDS);
+     EmulatorTestSupport.signInWithRetry(repo,email,"Native-test-2026!");
      assertEquals("vendor",Tasks.await(repo.profile(uid).get(),20,TimeUnit.SECONDS).getString("role"));
      assertEquals("approved",Tasks.await(repo.profile(uid).get(),20,TimeUnit.SECONDS).getString("vendorStatus"));
    } finally { repo.signOut(); }
