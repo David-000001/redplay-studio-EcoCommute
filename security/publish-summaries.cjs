@@ -153,7 +153,7 @@ async function publishSummaries(db, { now = new Date(), threshold = REPORTING_TH
 
 async function main() {
   const projectId = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT ||
-    (process.env.FIRESTORE_EMULATOR_HOST ? 'demo-foodloop-auth' : null);
+    (process.env.FIRESTORE_EMULATOR_HOST ? 'demo-ecocommute-auth' : null);
   if (!projectId) {
     throw new Error('Set GOOGLE_CLOUD_PROJECT (and credentials) or FIRESTORE_EMULATOR_HOST');
   }
