@@ -126,6 +126,27 @@ carry no uid, display name, route or free-text note, so an aggregate leak does
 not identify a student. A suppressed period publishes counts as zero and
 `suppressed: true` rather than a small-cell figure (FR-14).
 
+The trusted publisher is [`security/publish-summaries.cjs`](../security/publish-summaries.cjs).
+It emits one document per observed week and mode, keyed as
+`{ISO-year}-W{ISO-week}-{mode}` (for example `2026-W11-bus`). Weeks are ISO
+weeks in UTC: `periodStart` is Monday 00:00:00.000 and `periodEnd` is the
+following Monday minus one millisecond, both inclusive. The reporting threshold
+is **5 trips per week and mode**. Groups with 1–4 trips are published with
+`suppressed: true` and zero count/distance/emissions; groups with 5 or more
+trips carry totals; week/mode combinations with no trips are not published, and
+summaries that no longer correspond to any trips are removed. `tripCount` and
+`totalDistanceKm` include trips whose estimate is unavailable, while
+`totalCo2eKg` sums only trips with `estimateStatus: estimated`. No `all` row is
+emitted, so administrators can sum the visible mode rows without double
+counting. The publisher reads only `tripDate`, `mode`, `distanceKm`,
+`estimateStatus` and `co2eKg`, and writes no identifiers or free text.
+
+Run it against the local emulator with
+`FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm --prefix security run publish-summaries`.
+Production publication requires `GOOGLE_CLOUD_PROJECT` and Admin credentials;
+it does not run from a handset. The command is safe to rerun and replaces stale
+generated summaries.
+
 ### `profiles/{uid}`, `listings/{listingId}` — unchanged
 
 The account and marketplace rules from issue #9/#23 are kept as they are.
@@ -178,6 +199,9 @@ The suites run against the emulators only and never touch the live project:
 - `security/tests/auth-emulator.test.cjs` — Auth emulator smoke test (existing)
 - `security/tests/journeys.test.cjs` — journey schema, cross-user denial,
   factor and summary boundaries, quiz and challenge ownership
+- `security/tests/publish-summaries.test.cjs` — weekly aggregation, the
+  five-trip suppression boundary, unavailable estimates, idempotent publication
+  and stale-summary removal
 
 Record the observed pass/fail output on pull request for #7. Emulator evidence
 is separate from live-deployment evidence; do not present one as the other.
@@ -186,8 +210,6 @@ is separate from live-deployment evidence; do not present one as the other.
 
 1. `users/{uid}` has no parent document; if a future feature needs a user
    root document, add it here first and extend the rules deliberately.
-2. The reporting threshold for `suppressed` is a policy number owned by #16;
-   the model only requires that the flag is present.
-3. `walk`/`bicycle` factors may legitimately be `0`. Keep `estimateStatus:
+2. `walk`/`bicycle` factors may legitimately be `0`. Keep `estimateStatus:
    estimated` with `co2eKg: 0` for those, and reserve `unavailable` for a
    missing factor.
