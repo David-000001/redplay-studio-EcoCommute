@@ -20,14 +20,14 @@ public class EmissionsCalculatorTest {
         assertEquals("estimated", busResult.getEstimateStatus());
         assertEquals(0.890, busResult.getCo2eKg(), 0.0001);
         assertEquals("bus-v1", busResult.getFactorVersion());
-        assertEquals("UK DEFRA 2024, Table: Bus (Local bus avg)", busResult.getFactorSource());
+        assertEquals("UK DESNZ GHG Conversion Factors 2024, Business travel – bus, Local bus", busResult.getFactorSource());
 
         // Car: 10.0 km * 0.171 kg CO2e/km = 1.710 kg CO2e
         EmissionResult carResult = EmissionsCalculator.calculate("car", 10.0);
         assertTrue(carResult.isEstimated());
         assertEquals(1.710, carResult.getCo2eKg(), 0.0001);
         assertEquals("car-v1", carResult.getFactorVersion());
-        assertEquals("UK DEFRA 2024, Table: Passenger vehicles (Medium car)", carResult.getFactorSource());
+        assertEquals("UK DESNZ GHG Conversion Factors 2024, Business travel – land, Average car", carResult.getFactorSource());
 
         // Train: 10.0 km * 0.041 kg CO2e/km = 0.410 kg CO2e
         EmissionResult trainResult = EmissionsCalculator.calculate("train", 10.0);
@@ -45,7 +45,7 @@ public class EmissionsCalculatorTest {
         assertTrue(rideshareResult.isEstimated());
         assertEquals(1.710, rideshareResult.getCo2eKg(), 0.0001);
         assertEquals("rideshare-v1", rideshareResult.getFactorVersion());
-        assertEquals("UK DEFRA 2024, Table: Passenger vehicles (1 passenger Grab)", rideshareResult.getFactorSource());
+        assertEquals("UK DESNZ GHG Conversion Factors 2024, Business travel – land, Grab (1 pax)", rideshareResult.getFactorSource());
     }
 
     @Test
@@ -157,7 +157,7 @@ public class EmissionsCalculatorTest {
 
         assertTrue(label.contains("Scope: direct"));
         assertTrue(label.contains("Version: bus-v1"));
-        assertTrue(label.contains("Source: UK DEFRA 2024, Table: Bus (Local bus avg)"));
+        assertTrue(label.contains("Source: UK DESNZ GHG Conversion Factors 2024, Business travel – bus, Local bus"));
         assertEquals("direct", busResult.getBoundary());
         assertEquals("MY", busResult.getGeography());
     }
