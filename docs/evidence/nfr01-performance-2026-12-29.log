@@ -1,0 +1,14 @@
+
+> ecocommute-rules-tests@0.1.0 benchmark
+> node nfr01-performance.cjs --output ../docs/evidence/nfr01-performance-2026-12-29.json
+
+NFR-01 benchmark: 100 users, 20 seeded trips/user, 1 round(s) on demo-ecocommute-auth
+Seeded 2000 historical trips and 100 profiles.
+Signed in 100 client users.
+
+NFR-01 results (nearest-rank percentiles)
+  Save:    n=100 failed=0 p50=428.746ms p95=435.351ms p99=435.915ms
+  History: n=100 failed=0 p50=104.938ms p95=162.89ms p99=171.963ms
+  Combined:n=200 failed=0 p50=178.308ms p95=434.476ms p99=435.645ms
+  Target:  p95 <= 3000ms -> PASS
+Wrote /Users/ruilinzhou/Desktop/redplay-studio-EcoCommute/docs/evidence/nfr01-performance-2026-12-29.json
