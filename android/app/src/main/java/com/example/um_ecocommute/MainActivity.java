@@ -90,6 +90,8 @@ public class MainActivity extends AppCompatActivity {
             screen = new com.example.um_ecocommute.trends.TrendsFragment();
         } else if ("/climate".equals(route)) {
             screen = new com.example.um_ecocommute.modules.ClimateFragment();
+        } else if ("/reports".equals(route)) {
+            screen = new com.example.um_ecocommute.reporting.AdminReportsFragment();
         } else {
             screen = ModuleFragment.forRoute(route);
         }
