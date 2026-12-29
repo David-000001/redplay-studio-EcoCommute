@@ -21,49 +21,49 @@ public class EmissionFactors {
         map.put("walk", new EmissionFactor(
                 "walk", "walk-v1", 0.0,
                 "kg_co2e_per_km", "direct",
-                "MY GHG Inventory / IPCC 2006", "MY"
+                "IPCC 2006 Vol 2 Ch 3 (Active Transport)", "MY"
         ));
 
         // Bicycle: Direct zero-emission active transport
         map.put("bicycle", new EmissionFactor(
                 "bicycle", "bicycle-v1", 0.0,
                 "kg_co2e_per_km", "direct",
-                "MY GHG Inventory / IPCC 2006", "MY"
+                "IPCC 2006 Vol 2 Ch 3 (Active Transport)", "MY"
         ));
 
         // Bus: Public / shuttle bus (average passenger-km factor)
         map.put("bus", new EmissionFactor(
                 "bus", "bus-v1", 0.089,
                 "kg_co2e_per_km", "direct",
-                "MY GHG Inventory 2024", "MY"
+                "UK DEFRA 2024, Table: Bus (Local bus avg)", "MY"
         ));
 
         // Train: Electric rail (KTM / MRT / LRT campus lines per passenger-km)
         map.put("train", new EmissionFactor(
                 "train", "train-v1", 0.041,
                 "kg_co2e_per_km", "direct",
-                "MY Energy Statistics 2024", "MY"
+                "UK DEFRA 2024, Table: Rail (National/LRT)", "MY"
         ));
 
         // Car: Medium single-occupant petrol passenger vehicle
         map.put("car", new EmissionFactor(
                 "car", "car-v1", 0.171,
                 "kg_co2e_per_km", "direct",
-                "MY Transport Sector Factor 2024", "MY"
+                "UK DEFRA 2024, Table: Passenger vehicles (Medium car)", "MY"
         ));
 
         // Motorcycle: Medium petrol motorcycle / scooter
         map.put("motorcycle", new EmissionFactor(
                 "motorcycle", "motorcycle-v1", 0.103,
                 "kg_co2e_per_km", "direct",
-                "MY Transport Sector Factor 2024", "MY"
+                "UK DEFRA 2024, Table: Motorbikes (Medium motorbike)", "MY"
         ));
 
-        // Rideshare: Carpool / rideshare (2-passenger average allocation)
+        // Rideshare / Grab: Solo rider passenger car (1 occupant allocation = 0.171 kg CO2e/km)
         map.put("rideshare", new EmissionFactor(
-                "rideshare", "rideshare-v1", 0.086,
+                "rideshare", "rideshare-v1", 0.171,
                 "kg_co2e_per_km", "direct",
-                "DEFRA 2024 Carpool Standard", "MY"
+                "UK DEFRA 2024, Table: Passenger vehicles (1 passenger Grab)", "MY"
         ));
 
         REGISTERED_FACTORS = Collections.unmodifiableMap(map);
@@ -89,7 +89,7 @@ public class EmissionFactors {
             case "bicycle": return "Bicycle";
             case "bus": return "Public / Shuttle Bus";
             case "train": return "Train / Rail";
-            case "rideshare": return "Carpool / Rideshare";
+            case "rideshare": return "Grab / Rideshare";
             case "motorcycle": return "Motorcycle";
             case "car": return "Private Car";
             default: return mode.substring(0, 1).toUpperCase() + mode.substring(1);

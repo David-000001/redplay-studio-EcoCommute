@@ -20,13 +20,14 @@ public class EmissionsCalculatorTest {
         assertEquals("estimated", busResult.getEstimateStatus());
         assertEquals(0.890, busResult.getCo2eKg(), 0.0001);
         assertEquals("bus-v1", busResult.getFactorVersion());
-        assertEquals("MY GHG Inventory 2024", busResult.getFactorSource());
+        assertEquals("UK DEFRA 2024, Table: Bus (Local bus avg)", busResult.getFactorSource());
 
         // Car: 10.0 km * 0.171 kg CO2e/km = 1.710 kg CO2e
         EmissionResult carResult = EmissionsCalculator.calculate("car", 10.0);
         assertTrue(carResult.isEstimated());
         assertEquals(1.710, carResult.getCo2eKg(), 0.0001);
         assertEquals("car-v1", carResult.getFactorVersion());
+        assertEquals("UK DEFRA 2024, Table: Passenger vehicles (Medium car)", carResult.getFactorSource());
 
         // Train: 10.0 km * 0.041 kg CO2e/km = 0.410 kg CO2e
         EmissionResult trainResult = EmissionsCalculator.calculate("train", 10.0);
@@ -39,10 +40,12 @@ public class EmissionsCalculatorTest {
         assertTrue(motorcycleResult.isEstimated());
         assertEquals(1.030, motorcycleResult.getCo2eKg(), 0.0001);
 
-        // Rideshare: 10.0 km * 0.086 kg CO2e/km = 0.860 kg CO2e
+        // Rideshare (Grab solo rider = 1 occupant car allocation = 0.171 kg CO2e/km): 10.0 km * 0.171 = 1.710 kg CO2e
         EmissionResult rideshareResult = EmissionsCalculator.calculate("rideshare", 10.0);
         assertTrue(rideshareResult.isEstimated());
-        assertEquals(0.860, rideshareResult.getCo2eKg(), 0.0001);
+        assertEquals(1.710, rideshareResult.getCo2eKg(), 0.0001);
+        assertEquals("rideshare-v1", rideshareResult.getFactorVersion());
+        assertEquals("UK DEFRA 2024, Table: Passenger vehicles (1 passenger Grab)", rideshareResult.getFactorSource());
     }
 
     @Test
@@ -115,16 +118,19 @@ public class EmissionsCalculatorTest {
         ModeComparisonItem carItem = null;
         ModeComparisonItem trainItem = null;
         ModeComparisonItem busItem = null;
+        ModeComparisonItem rideshareItem = null;
 
         for (ModeComparisonItem item : items) {
             if ("car".equals(item.getMode())) carItem = item;
             if ("train".equals(item.getMode())) trainItem = item;
             if ("bus".equals(item.getMode())) busItem = item;
+            if ("rideshare".equals(item.getMode())) rideshareItem = item;
         }
 
         assertNotNull(carItem);
         assertNotNull(trainItem);
         assertNotNull(busItem);
+        assertNotNull(rideshareItem);
 
         // Car is baseline
         assertTrue(carItem.isBaseline());
@@ -138,6 +144,10 @@ public class EmissionsCalculatorTest {
         // Bus comparison: 1.710 car vs 0.890 bus -> saves 0.820 kg (48.0%)
         assertEquals(0.820, busItem.getCo2eSavedKg(), 0.001);
         assertEquals(48.0, busItem.getPercentSavings(), 0.1);
+
+        // Rideshare (Grab solo rider) = 1.710 kg -> 0.000 kg savings vs car
+        assertEquals(0.000, rideshareItem.getCo2eSavedKg(), 0.001);
+        assertEquals(0.0, rideshareItem.getPercentSavings(), 0.1);
     }
 
     @Test
@@ -147,7 +157,7 @@ public class EmissionsCalculatorTest {
 
         assertTrue(label.contains("Scope: direct"));
         assertTrue(label.contains("Version: bus-v1"));
-        assertTrue(label.contains("Source: MY GHG Inventory 2024"));
+        assertTrue(label.contains("Source: UK DEFRA 2024, Table: Bus (Local bus avg)"));
         assertEquals("direct", busResult.getBoundary());
         assertEquals("MY", busResult.getGeography());
     }
