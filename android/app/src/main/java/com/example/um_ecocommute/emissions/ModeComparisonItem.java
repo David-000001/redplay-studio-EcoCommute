@@ -71,7 +71,7 @@ public class ModeComparisonItem {
 
     public String getComparisonSummary() {
         if (isBaseline) {
-            return "Baseline mode (highest direct emissions)";
+            return "Baseline car mode (highest direct emissions)";
         }
         if (!isEstimated()) {
             return "Estimate status: Unavailable (No factor registered)";
@@ -80,13 +80,13 @@ public class ModeComparisonItem {
             return "Comparison unavailable";
         }
         if (co2eSavedKg > 0) {
-            return String.format(Locale.ENGLISH, "Saves %.3f kg CO₂e (%.1f%% reduction vs car)",
+            return String.format(Locale.ENGLISH, "%.3f kg CO₂e less than car (estimate, %.1f%% lower)",
                     co2eSavedKg, percentSavings);
         } else if (co2eSavedKg < 0) {
-            return String.format(Locale.ENGLISH, "Adds %.3f kg CO₂e (%.1f%% increase vs car)",
+            return String.format(Locale.ENGLISH, "%.3f kg CO₂e more than car (estimate, %.1f%% higher)",
                     Math.abs(co2eSavedKg), Math.abs(percentSavings));
         } else {
-            return "Equal emissions to baseline mode";
+            return "Equal emissions to car baseline (estimate)";
         }
     }
 }

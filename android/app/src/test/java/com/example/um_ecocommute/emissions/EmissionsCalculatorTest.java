@@ -35,10 +35,10 @@ public class EmissionsCalculatorTest {
         assertEquals(0.410, trainResult.getCo2eKg(), 0.0001);
         assertEquals("train-v1", trainResult.getFactorVersion());
 
-        // Motorcycle: 10.0 km * 0.103 kg CO2e/km = 1.030 kg CO2e
+        // Motorcycle: 10.0 km * 0.113 kg CO2e/km = 1.130 kg CO2e
         EmissionResult motorcycleResult = EmissionsCalculator.calculate("motorcycle", 10.0);
         assertTrue(motorcycleResult.isEstimated());
-        assertEquals(1.030, motorcycleResult.getCo2eKg(), 0.0001);
+        assertEquals(1.130, motorcycleResult.getCo2eKg(), 0.0001);
 
         // Rideshare (Grab solo rider = 1 occupant car allocation = 0.171 kg CO2e/km): 10.0 km * 0.171 = 1.710 kg CO2e
         EmissionResult rideshareResult = EmissionsCalculator.calculate("rideshare", 10.0);
@@ -86,6 +86,7 @@ public class EmissionsCalculatorTest {
         assertTrue(walkResult.isZeroEmission());
         assertEquals(0.0, walkResult.getCo2eKg(), 0.0001);
         assertEquals("walk-v1", walkResult.getFactorVersion());
+        assertEquals("IPCC 2006 Vol 2 Ch 3 (Zero direct emissions)", walkResult.getFactorSource());
 
         // Bicycle: zero direct emissions
         EmissionResult cycleResult = EmissionsCalculator.calculate("bicycle", 10.0);
@@ -136,16 +137,16 @@ public class EmissionsCalculatorTest {
         assertTrue(carItem.isBaseline());
         assertEquals(1.710, carItem.getResult().getCo2eKg(), 0.0001);
 
-        // Train comparison: 1.710 car vs 0.410 train -> saves 1.300 kg (76.0%)
+        // Train comparison: 1.710 car vs 0.410 train -> 1.300 kg less than car (estimate)
         assertEquals(1.300, trainItem.getCo2eSavedKg(), 0.001);
         assertEquals(76.0, trainItem.getPercentSavings(), 0.1);
-        assertTrue(trainItem.getComparisonSummary().contains("76.0% reduction"));
+        assertTrue(trainItem.getComparisonSummary().contains("less than car (estimate"));
 
-        // Bus comparison: 1.710 car vs 0.890 bus -> saves 0.820 kg (48.0%)
+        // Bus comparison: 1.710 car vs 0.890 bus -> 0.820 kg less than car (estimate)
         assertEquals(0.820, busItem.getCo2eSavedKg(), 0.001);
         assertEquals(48.0, busItem.getPercentSavings(), 0.1);
 
-        // Rideshare (Grab solo rider) = 1.710 kg -> 0.000 kg savings vs car
+        // Rideshare (Grab solo rider) = 1.710 kg -> equal emissions
         assertEquals(0.000, rideshareItem.getCo2eSavedKg(), 0.001);
         assertEquals(0.0, rideshareItem.getPercentSavings(), 0.1);
     }

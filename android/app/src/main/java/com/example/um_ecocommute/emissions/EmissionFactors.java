@@ -21,14 +21,14 @@ public class EmissionFactors {
         map.put("walk", new EmissionFactor(
                 "walk", "walk-v1", 0.0,
                 "kg_co2e_per_km", "direct",
-                "IPCC Guidelines 2006, Vol 2 Ch 3, Active transport (zero direct)", "MY"
+                "IPCC 2006 Vol 2 Ch 3 (Zero direct emissions)", "MY"
         ));
 
         // Bicycle: Direct zero-emission active transport
         map.put("bicycle", new EmissionFactor(
                 "bicycle", "bicycle-v1", 0.0,
                 "kg_co2e_per_km", "direct",
-                "IPCC Guidelines 2006, Vol 2 Ch 3, Active transport (zero direct)", "MY"
+                "IPCC 2006 Vol 2 Ch 3 (Zero direct emissions)", "MY"
         ));
 
         // Bus: Public / shuttle bus (average passenger-km factor)
@@ -52,9 +52,9 @@ public class EmissionFactors {
                 "UK DESNZ GHG Conversion Factors 2024, Business travel – land, Average car", "MY"
         ));
 
-        // Motorcycle: Medium petrol motorcycle / scooter
+        // Motorcycle: Average petrol motorcycle / scooter (0.113 kg CO2e/km)
         map.put("motorcycle", new EmissionFactor(
-                "motorcycle", "motorcycle-v1", 0.103,
+                "motorcycle", "motorcycle-v1", 0.113,
                 "kg_co2e_per_km", "direct",
                 "UK DESNZ GHG Conversion Factors 2024, Business travel – land, Motorbike", "MY"
         ));
